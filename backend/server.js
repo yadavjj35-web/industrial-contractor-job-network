@@ -87,6 +87,12 @@ app.use(
   "/api/public-worker",
   publicWorkerRoutes
 );
+
+// Jan Seva Kendra partner portal
+app.use(
+  "/api/janseva",
+  require("./routes/janSevaRoutes")
+);
 app.use(
     "/api/wallet",
     adminWithdrawalRoutes
@@ -205,6 +211,12 @@ app.use(
 app.use(
   "/api/admin",
   require("./routes/adminRoutes")
+);
+
+// Admin-only Jan Seva Kendra management and commission ledger
+app.use(
+  "/api/admin/janseva",
+  require("./routes/janSevaAdminRoutes")
 );
 
 
