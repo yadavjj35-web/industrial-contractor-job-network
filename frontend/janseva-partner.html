@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Jan Seva Kendra Partner Portal</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:Arial,sans-serif;background:#f1f5f9;color:#0f172a}
+header{background:#0f172a;color:#fff;padding:18px 5%;display:flex;justify-content:space-between;align-items:center;gap:12px}
+main{max-width:1100px;margin:24px auto;padding:0 15px}.card{background:#fff;border-radius:14px;padding:20px;margin:14px 0;box-shadow:0 4px 18px #0f172a12}
+input,select,textarea,button{font:inherit;padding:11px;border:1px solid #cbd5e1;border-radius:8px;width:100%;margin:6px 0}
+button{background:#0d9488;color:white;border:0;font-weight:bold;cursor:pointer}.secondary{background:#334155}.danger{background:#b91c1c}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}.stat{font-size:24px;font-weight:bold}.muted{color:#64748b;font-size:13px}.hidden{display:none}.job{border:1px solid #e2e8f0;padding:14px;border-radius:10px;margin:10px 0}
+table{width:100%;border-collapse:collapse}td,th{text-align:left;padding:9px;border-bottom:1px solid #e2e8f0;font-size:14px}
+@media(max-width:600px){header{align-items:flex-start;flex-direction:column}}
+</style></head>
+<body>
+<header><div><b>JAN SEVA KENDRA</b><div class="muted" style="color:#cbd5e1">Industrial Contractor Job Network – Partner Portal</div></div><button id="logout" class="secondary hidden" style="width:auto">Logout</button></header>
+<main>
+<section id="login" class="card">
+<h2>Partner Login</h2><p class="muted">Use the mobile number and password provided by Admin.</p>
+<input id="mobile" inputmode="numeric" placeholder="Registered mobile number">
+<input id="password" type="password" placeholder="Password">
+<button onclick="login()">Login</button><p id="loginMsg"></p>
+</section>
+<section id="portal" class="hidden">
+<div class="card"><h2 id="welcome">Partner Dashboard</h2><p>Referral ID: <b id="refCode"></b> · Commission per verified joining: <b id="rate"></b></p></div>
+<div class="grid">
+<div class="card"><div class="muted">Applications</div><div class="stat" id="appCount">0</div></div>
+<div class="card"><div class="muted">Pending commission</div><div class="stat" id="pendingAmt">₹0</div></div>
+<div class="card"><div class="muted">Paid commission</div><div class="stat" id="paidAmt">₹0</div></div>
+</div>
+<div class="card"><h3>Find Jobs</h3><input id="search" placeholder="Search job, company, location or trade"><button onclick="searchJobs()">Search Jobs</button><div id="jobs"></div></div>
+<div class="card"><h3>Register Worker</h3><p class="muted">Selected job: <b id="selectedJobText">No job selected</b>. Referral ID will be attached automatically.</p>
+<form id="workerForm" onsubmit="submitWorker(event)">
+<input id="jobId" type="hidden">
+<input id="workerName" required placeholder="Worker full name">
+<input id="workerMobile" required inputmode="numeric" maxlength="10" placeholder="Worker mobile (10 digits)">
+<input id="qualification" placeholder="Qualification">
+<input id="trade" placeholder="Trade">
+<input id="experience" type="number" min="0" placeholder="Experience in years">
+<input id="skills" placeholder="Skills (comma separated)">
+<input id="preferredJob" placeholder="Preferred job">
+<input id="preferredLocation" placeholder="Preferred location">
+<button type="submit">Submit Worker Application</button><p id="applyMsg"></p>
+</form></div>
+<div class="card"><h3>My Applications</h3><button class="secondary" onclick="loadApplications()">Refresh</button><div style="overflow:auto"><table><thead><tr><th>Worker</th><th>Mobile</th><th>Job</th><th>Status</th><th>Date</th></tr></thead><tbody id="applications"></tbody></table></div></div>
+<div class="card"><h3>Commission Statement</h3><div style="overflow:auto"><table><thead><tr><th>Worker</th><th>Job</th><th>Amount</th><th>Status</th><th>Payment Ref</th></tr></thead><tbody id="commissions"></tbody></table></div></div>
+</section></main>
+<script>
+const API = (localStorage.getItem("apiUrl") || "https://industrial-contractor-job-network.onrender.com/api").replace(/\/$/,"");
+let token="", center=null;
+function money(n){return "₹"+Number(n||0).toLocaleString("en-IN")}
+async function api(path,opts={}){const r=await fetch(API+path,{...opts,headers:{"Content-Type":"application/json",...(token?{Authorization:"Bearer "+token}:{}),...(opts.headers||{})}});const d=await r.json();if(!r.ok)throw new Error(d.message||"Request failed");return d}
+async function login(){const msg=document.getElementById("loginMsg");msg.textContent="Logging in...";try{const d=await api("/janseva/login",{method:"POST",body:JSON.stringify({mobile:document.getElementById("mobile").value,password:document.getElementById("password").value})});token=d.token;center=d.center;document.getElementById("login").classList.add("hidden");document.getElementById("portal").classList.remove("hidden");document.getElementById("logout").classList.remove("hidden");document.getElementById("welcome").textContent="Welcome, "+center.ownerName+" – "+center.centerName;document.getElementById("refCode").textContent=center.referralCode;document.getElementById("rate").textContent=money(center.commissionPerJoining);loadApplications();loadCommissions()}catch(e){msg.textContent=e.message}}
+function logout(){token="";center=null;location.reload()}document.getElementById("logout").onclick=logout;
+async function searchJobs(){const q=encodeURIComponent(document.getElementById("search").value);const box=document.getElementById("jobs");box.textContent="Searching...";try{const d=await api("/janseva/jobs?q="+q);box.innerHTML=d.jobs.map(j=>`<div class="job"><b>${esc(j.jobTitle)}</b><div>${esc(j.companyName||"")} · ${esc(j.companyLocation||"")}</div><div class="muted">${esc(j.qualification||"")} · ${esc(j.trade||"")} · Salary ₹${Number(j.salaryMin||0)} - ₹${Number(j.salaryMax||0)}</div><button onclick="chooseJob('${j._id}','${esc(j.jobTitle)} – ${esc(j.companyName||"")}')">Register Worker for this Job</button></div>`).join("")||"No active jobs found"}catch(e){box.textContent=e.message}}
+function chooseJob(id,title){document.getElementById("jobId").value=id;document.getElementById("selectedJobText").textContent=title;document.getElementById("workerForm").scrollIntoView({behavior:"smooth"})}
+async function submitWorker(e){e.preventDefault();const msg=document.getElementById("applyMsg");msg.textContent="Submitting...";try{const body={jobId:document.getElementById("jobId").value,workerName:document.getElementById("workerName").value,workerMobile:document.getElementById("workerMobile").value,qualification:document.getElementById("qualification").value,trade:document.getElementById("trade").value,experience:document.getElementById("experience").value,skills:document.getElementById("skills").value,preferredJob:document.getElementById("preferredJob").value,preferredLocation:document.getElementById("preferredLocation").value,referralCode:center.referralCode};const d=await api("/public-worker/apply",{method:"POST",body:JSON.stringify(body)});msg.textContent="Application submitted. Tracking ID: "+d.trackingToken;document.getElementById("workerForm").reset();document.getElementById("jobId").value="";document.getElementById("selectedJobText").textContent="No job selected";loadApplications()}catch(e){msg.textContent=e.message}}
+async function loadApplications(){try{const d=await api("/janseva/applications");document.getElementById("appCount").textContent=d.requests.length;document.getElementById("applications").innerHTML=d.requests.map(x=>`<tr><td>${esc(x.workerName)}</td><td>${esc(x.workerMobile)}</td><td>${esc(x.jobId?.jobTitle||"")}</td><td>${esc(x.status)}</td><td>${new Date(x.createdAt).toLocaleDateString("en-IN")}</td></tr>`).join("")}catch(e){console.error(e)}}
+async function loadCommissions(){try{const d=await api("/janseva/commissions");document.getElementById("pendingAmt").textContent=money(d.summary.pending);document.getElementById("paidAmt").textContent=money(d.summary.paid);document.getElementById("commissions").innerHTML=d.commissions.map(x=>`<tr><td>${esc(x.workerName)}</td><td>${esc(x.jobId?.jobTitle||"")}</td><td>${money(x.amount)}</td><td>${esc(x.status)}</td><td>${esc(x.paymentReference||"-")}</td></tr>`).join("")}catch(e){console.error(e)}}
+function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+</script></body></html>
