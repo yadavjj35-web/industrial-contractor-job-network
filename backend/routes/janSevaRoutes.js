@@ -4,6 +4,7 @@ const JanSevaKendra = require("../models/JanSevaKendra");
 const JanSevaKendraCommission = require("../models/JanSevaKendraCommission");
 const Job = require("../models/JobRequirement");
 const PublicWorkerRequest = require("../models/PublicWorkerRequest");
+const MonthlyRewardVerification = require("../models/MonthlyRewardVerification");
 const auth = require("../middleware/janSevaAuthMiddleware");
 
 // Partner login
@@ -82,7 +83,15 @@ router.get("/applications", auth, async (req, res) => {
 // Partner commission statement
 router.get("/commissions", auth, async (req, res) => {
   try {
-    const commissions = await JanSevaKendraCommission.find({ janSevaKendraId: req.janSevaKendraId })
+    // A commission is visible to the partner only after the receiving
+    // contractor's Razorpay payment has been verified as Paid.
+    const paidRewardRows = await MonthlyRewardVerification.find({ paymentStatus: "Paid" }).select("referralId").lean();
+    const paidReferralIds = paidRewardRows.map(row => row.referralId);
+
+    const commissions = await JanSevaKendraCommission.find({
+      janSevaKendraId: req.janSevaKendraId,
+      referralId: { $in: paidReferralIds }
+    })
       .populate("jobId", "jobTitle companyName")
       .sort({ createdAt: -1 });
     const summary = {

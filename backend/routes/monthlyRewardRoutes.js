@@ -628,11 +628,6 @@ function getReceiverId(referral) {
 async function createRecordForReferral(
   referral
 ) {
-  // Jan Seva Kendra payouts are maintained in a separate commission ledger.
-  if (referral && referral.source === "JanSevaKendra") {
-    return { created: false, existing: false, repaired: false, skipped: "JanSevaKendra" };
-  }
-
   const joiningDate =
     referral.joinedAt ||
     referral.updatedAt ||
@@ -760,11 +755,8 @@ async function createRecordForReferral(
     }
 
     if (
-      existingRecord.referredTo &&
       referredToId &&
-      String(
-        existingRecord.referredTo
-      ) !== String(referredToId)
+      String(existingRecord.referredTo || "") !== String(referredToId)
     ) {
       existingRecord.referredTo =
         referredToId;

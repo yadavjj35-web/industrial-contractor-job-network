@@ -2,7 +2,6 @@ const router = require("express").Router();
 
 const Referral = require("../models/Referral");
 const JanSevaKendra = require("../models/JanSevaKendra");
-const JanSevaKendraCommission = require("../models/JanSevaKendraCommission");
 const Job = require("../models/JobRequirement");
 
 const auth = require("../middleware/authMiddleware");
@@ -685,46 +684,20 @@ if (
       await referral.save();
 /* =====================================================
    MONTHLY WORKER REWARD
-   JOINED → CREATE MONTHLY REWARD RECORD
+   JOINED → CREATE MONTHLY PAYMENT RECORD
+
+   JanSeva commission is NOT created here.
+   It is created only after Razorpay payment is verified.
 ===================================================== */
 
 if (status === "Joined") {
-
-  // Jan Seva Kendra commission is handled in its own ledger.
-  if (referral.source === "JanSevaKendra" && referral.janSevaKendraId) {
-    try {
-      const center = await JanSevaKendra.findById(referral.janSevaKendraId);
-      if (center && Number(center.commissionPerJoining || 0) > 0) {
-        await JanSevaKendraCommission.updateOne(
-          { referralId: referral._id },
-          {
-            $setOnInsert: {
-              janSevaKendraId: center._id,
-              referralId: referral._id,
-              publicRequestId: referral.publicRequestId || null,
-              jobId: referral.jobId,
-              workerName: referral.workerName || "",
-              workerMobile: referral.workerMobile || "",
-              referralCode: referral.referralCode || center.referralCode,
-              amount: Number(center.commissionPerJoining),
-              status: "Pending"
-            }
-          },
-          { upsert: true }
-        );
-      }
-    } catch (commissionError) {
-      console.error("JANSEVA COMMISSION CREATE ERROR:", commissionError);
-    }
-  } else {
-    try {
-      await monthlyRewardRoutes.createRecordForReferral(referral);
-    } catch (rewardError) {
-      console.error("MONTHLY REWARD RECORD CREATION ERROR:", rewardError);
-    }
+  try {
+    await monthlyRewardRoutes.createRecordForReferral(referral);
+  } catch (rewardError) {
+    console.error("MONTHLY REWARD RECORD CREATION ERROR:", rewardError);
   }
-
 }
+
 /* =====================================================
    PUBLIC WORKER STATUS SYNC
 ===================================================== */

@@ -21,6 +21,15 @@ const MonthlyRewardVerification =
 const Contractor =
   require("../models/Contractor");
 
+const Referral =
+  require("../models/Referral");
+
+const JanSevaKendra =
+  require("../models/JanSevaKendra");
+
+const JanSevaKendraCommission =
+  require("../models/JanSevaKendraCommission");
+
 
 /* =====================================================
    CONFIG
@@ -669,6 +678,65 @@ async function creditRewardToWallet(
 /* =====================================================
    GET MY WALLET
 ===================================================== */
+
+/* =====================================================
+   JANSEVA COMMISSION — PAYMENT GATED
+
+   This helper is called only after the related contractor
+   payment has been verified and the reward record is Paid.
+   Unique referralId on JanSevaKendraCommission makes this
+   operation idempotent.
+===================================================== */
+
+async function createJanSevaCommissionAfterPayment(reward, session = null) {
+  if (!reward || !reward.referralId) return { created: false, reason: "NO_REFERRAL" };
+
+  let referralQuery = Referral.findById(reward.referralId);
+  if (session) referralQuery = referralQuery.session(session);
+  const referral = await referralQuery;
+
+  if (
+    !referral ||
+    referral.source !== "JanSevaKendra" ||
+    !referral.janSevaKendraId
+  ) {
+    return { created: false, reason: "NOT_JANSEVA" };
+  }
+
+  let centerQuery = JanSevaKendra.findById(referral.janSevaKendraId);
+  if (session) centerQuery = centerQuery.session(session);
+  const center = await centerQuery;
+
+  if (!center) {
+    throw new Error(`Jan Seva Kendra not found for referral ${referral._id}`);
+  }
+
+  const amount = Number(center.commissionPerJoining || 0);
+  if (!Number.isFinite(amount) || amount <= 0) {
+    return { created: false, reason: "ZERO_COMMISSION" };
+  }
+
+  const commissionData = {
+    janSevaKendraId: center._id,
+    referralId: referral._id,
+    publicRequestId: referral.publicRequestId || null,
+    jobId: referral.jobId,
+    workerName: referral.workerName || reward.workerName || "",
+    workerMobile: referral.workerMobile || reward.workerMobile || "",
+    referralCode: referral.referralCode || center.referralCode,
+    amount,
+    status: "Pending"
+  };
+
+  await JanSevaKendraCommission.updateOne(
+    { referralId: referral._id },
+    { $setOnInsert: commissionData },
+    { upsert: true, ...(session ? { session } : {}) }
+  );
+
+  return { created: true, referralId: String(referral._id) };
+}
+
 
 router.get(
   "/",
@@ -1783,6 +1851,7 @@ router.post(
                   );
                 }
 
+                await createJanSevaCommissionAfterPayment(lockedReward, session);
                 continue;
               }
 
@@ -1929,6 +1998,9 @@ router.post(
               await lockedReward.save({
                 session
               });
+
+              // JanSeva commission becomes eligible only after payment is marked Paid.
+              await createJanSevaCommissionAfterPayment(lockedReward, session);
 
 
               /* =======================================
@@ -2153,6 +2225,9 @@ router.post(
         "Paid"
       ) {
 
+        // Existing verified payments may need a one-time commission-ledger repair.
+        await createJanSevaCommissionAfterPayment(reward);
+
         return res.json({
 
           success: true,
@@ -2302,6 +2377,8 @@ router.post(
               "Paid"
             ) {
 
+              await createJanSevaCommissionAfterPayment(lockedReward, session);
+
               result = {
 
                 alreadyPaid:
@@ -2426,6 +2503,9 @@ router.post(
             await lockedReward.save({
               session
             });
+
+            // JanSeva commission becomes eligible only after payment is marked Paid.
+            await createJanSevaCommissionAfterPayment(lockedReward, session);
 
 
             /* =========================================

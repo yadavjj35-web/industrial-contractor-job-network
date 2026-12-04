@@ -4,6 +4,7 @@ const JanSevaKendra = require("../models/JanSevaKendra");
 const JanSevaKendraCommission = require("../models/JanSevaKendraCommission");
 const PublicWorkerRequest = require("../models/PublicWorkerRequest");
 const Referral = require("../models/Referral");
+const MonthlyRewardVerification = require("../models/MonthlyRewardVerification");
 const adminAuth = require("../middleware/adminMiddleware");
 
 function cleanCode(value) {
@@ -52,13 +53,15 @@ router.get("/", adminAuth, async (req, res) => {
   try {
     const centers = await JanSevaKendra.find().select("-password").sort({ createdAt: -1 }).lean();
     const ids = centers.map(c => c._id);
+    const paidRewardRows = await MonthlyRewardVerification.find({ paymentStatus: "Paid" }).select("referralId").lean();
+    const paidReferralIds = paidRewardRows.map(row => row.referralId);
     const [appCounts, commissionCounts] = await Promise.all([
       PublicWorkerRequest.aggregate([
         { $match: { janSevaKendraId: { $in: ids } } },
         { $group: { _id: "$janSevaKendraId", total: { $sum: 1 }, joined: { $sum: { $cond: [{ $eq: ["$status", "Accepted"] }, 1, 0] } } } }
       ]),
       JanSevaKendraCommission.aggregate([
-        { $match: { janSevaKendraId: { $in: ids } } },
+        { $match: { janSevaKendraId: { $in: ids }, referralId: { $in: paidReferralIds } } },
         { $group: { _id: "$janSevaKendraId", total: { $sum: 1 }, pending: { $sum: { $cond: [{ $eq: ["$status", "Pending"] }, "$amount", 0] } }, paid: { $sum: { $cond: [{ $eq: ["$status", "Paid"] }, "$amount", 0] } } } }
       ])
     ]);
@@ -124,6 +127,11 @@ router.get("/commissions/list", adminAuth, async (req, res) => {
     const filter = {};
     if (req.query.centerId) filter.janSevaKendraId = req.query.centerId;
     if (req.query.status) filter.status = req.query.status;
+
+    // Hide any legacy/pre-payment ledger rows until contractor payment is verified.
+    const paidRewardRows = await MonthlyRewardVerification.find({ paymentStatus: "Paid" }).select("referralId").lean();
+    filter.referralId = { $in: paidRewardRows.map(row => row.referralId) };
+
     const commissions = await JanSevaKendraCommission.find(filter)
       .populate("janSevaKendraId", "ownerName centerName mobile referralCode")
       .populate("jobId", "jobTitle companyName")
