@@ -1,3 +1,4 @@
+
 const router = require("express").Router();
 const jwt = require("jsonwebtoken");
 
@@ -6,13 +7,20 @@ const Contractor = require("../models/Contractor");
 const Job = require("../models/JobRequirement");
 const Referral = require("../models/Referral");
 const Subscription = require("../models/Subscription");
+
 const PublicWorkerRequest =
   require("../models/PublicWorkerRequest");
-const JanSevaKendra = require("../models/JanSevaKendra");
+
+const JanSevaKendra =
+  require("../models/JanSevaKendra");
 
 const notificationRoutes =
   require("./notificationRoutes");
-const adminAuth = require("../middleware/adminMiddleware");
+
+const adminAuth =
+  require("../middleware/adminMiddleware");
+
+
 /* =========================================================
    PUBLIC WORKER REQUESTS
 ========================================================= */
@@ -21,138 +29,84 @@ router.get(
   "/public-worker-requests",
   adminAuth,
   async (req, res) => {
-
     try {
+      const requests = await PublicWorkerRequest.find()
+        .populate(
+          "jobId",
+          "jobTitle companyName companyLocation"
+        )
+        .populate(
+          "contractorId",
+          "contractorName mobile"
+        )
+        .populate(
+          "janSevaKendraId",
+          "ownerName centerName referralCode"
+        )
+        .sort({ createdAt: -1 });
 
-      const requests =
-        await PublicWorkerRequest.find()
-
-          .populate(
-            "jobId",
-            "jobTitle companyName companyLocation"
-          )
-
-          .populate(
-            "contractorId",
-            "contractorName mobile"
-          )
-          .populate(
-            "janSevaKendraId",
-            "ownerName centerName referralCode"
-          )
-
-          .sort({
-            createdAt: -1
-          });
-
-
-      res.json({
-
+      return res.json({
         success: true,
-
         requests
-
       });
 
-    }
-
-    catch (error) {
-
+    } catch (error) {
       console.error(
         "ADMIN PUBLIC REQUESTS ERROR:",
         error
       );
 
-      res.status(500).json({
-
+      return res.status(500).json({
         success: false,
-
-        message:
-          "Unable to load public worker requests"
-
+        message: "Unable to load public worker requests"
       });
-
     }
-
   }
 );
 
 
 /* =========================================================
-   ADMIN APPROVE
+   ADMIN APPROVE PUBLIC WORKER REQUEST
 ========================================================= */
 
 router.patch(
   "/public-worker-requests/:id/approve",
   adminAuth,
   async (req, res) => {
-
     try {
-
       const request =
         await PublicWorkerRequest.findById(
           req.params.id
         );
 
-
       if (!request) {
-
         return res.status(404).json({
-
           success: false,
-
-          message:
-            "Public worker request not found"
-
+          message: "Public worker request not found"
         });
-
       }
 
-
-      if (
-        request.adminStatus !==
-        "Pending"
-      ) {
-
+      if (request.adminStatus !== "Pending") {
         return res.status(400).json({
-
           success: false,
-
-          message:
-            "Request already processed"
-
+          message: "Request already processed"
         });
-
       }
 
-
-      const job =
-        await Job.findById(
-          request.jobId
-        );
-
+      const job = await Job.findById(request.jobId);
 
       if (
         !job ||
         job.status === "Closed" ||
         job.isClosedByAdmin === true
       ) {
-
         return res.status(400).json({
-
           success: false,
-
-          message:
-            "Job is no longer available"
-
+          message: "Job is no longer available"
         });
-
       }
 
-
-      /* =========================================
-         CHECK VACANCY
-      ========================================= */
+      /* CHECK VACANCY */
 
       if (
         job.workersRequired !== null &&
@@ -160,23 +114,13 @@ router.patch(
         Number(job.workersFilled || 0) >=
           Number(job.workersRequired)
       ) {
-
         return res.status(400).json({
-
           success: false,
-
-          message:
-            "No vacancy remaining"
-
+          message: "No vacancy remaining"
         });
-
       }
 
-
-      /* =========================================
-         REUSE THE REFERRAL CREATED WITH APPLICATION.
-         Older records without referralId are repaired here.
-      ========================================= */
+      /* REUSE OR CREATE REFERRAL */
 
       let referral = request.referralId
         ? await Referral.findById(request.referralId)
@@ -196,242 +140,160 @@ router.patch(
           referredBy: null,
           referredTo: request.contractorId,
           status: "New",
-          source: request.source === "JanSevaKendra" ? "JanSevaKendra" : "Public",
+          source:
+            request.source === "JanSevaKendra"
+              ? "JanSevaKendra"
+              : "Public",
           publicRequestId: request._id,
-          janSevaKendraId: request.janSevaKendraId || null,
+          janSevaKendraId:
+            request.janSevaKendraId || null,
           referralCode: request.referralCode || ""
         });
+
       } else {
-        // Keep the existing referral source and partner attribution intact.
         referral.publicRequestId = request._id;
-        referral.janSevaKendraId = request.janSevaKendraId || referral.janSevaKendraId || null;
-        referral.referralCode = request.referralCode || referral.referralCode || "";
-        if (request.source === "JanSevaKendra") referral.source = "JanSevaKendra";
+
+        referral.janSevaKendraId =
+          request.janSevaKendraId ||
+          referral.janSevaKendraId ||
+          null;
+
+        referral.referralCode =
+          request.referralCode ||
+          referral.referralCode ||
+          "";
+
+        if (request.source === "JanSevaKendra") {
+          referral.source = "JanSevaKendra";
+        }
+
         await referral.save();
       }
 
-      /* =========================================
-         LINK REFERRAL
-      ========================================= */
+      /* LINK REFERRAL */
 
-      request.referralId =
-        referral._id;
+      request.referralId = referral._id;
+      request.adminStatus = "Approved";
+      request.status = "Processing";
+      request.approvedAt = new Date();
+      request.sentToContractorAt = new Date();
 
-      request.adminStatus =
-        "Approved";
-
-      request.status =
-        "Processing";
-
-      request.approvedAt =
-        new Date();
-
-      request.sentToContractorAt =
-        new Date();
-
-
-      if (
-        req.body.adminNote !== undefined
-      ) {
-
-        request.adminNote =
-          req.body.adminNote;
-
+      if (req.body.adminNote !== undefined) {
+        request.adminNote = req.body.adminNote;
       }
-
 
       await request.save();
 
-
-      /* =========================================
-         CONTRACTOR NOTIFICATION
-      ========================================= */
+      /* CONTRACTOR NOTIFICATION */
 
       await notificationRoutes.createNotification(
-
         request.contractorId,
-
         "New Public Worker",
-
         `Worker: ${request.workerName} | Mobile: ${request.workerMobile} | Job: ${job.jobTitle}`,
-
         "Referral",
-
         referral._id,
-
         request.workerMobile,
-
         {
-
-          publicRequestId:
-            String(request._id),
-
-          workerName:
-            request.workerName,
-
-          workerMobile:
-            request.workerMobile,
-
-          jobId:
-            String(request.jobId),
-
-          source:
-            request.source || "Public",
-          referralCode:
-            request.referralCode || ""
-
+          publicRequestId: String(request._id),
+          workerName: request.workerName,
+          workerMobile: request.workerMobile,
+          jobId: String(request.jobId),
+          source: request.source || "Public",
+          referralCode: request.referralCode || ""
         }
-
       );
 
-
-      res.json({
-
+      return res.json({
         success: true,
-
         message:
           "Worker request approved and sent to contractor",
-
         request,
-
         referral
-
       });
 
-    }
-
-    catch (error) {
-
+    } catch (error) {
       console.error(
         "ADMIN APPROVE PUBLIC REQUEST ERROR:",
         error
       );
 
-      res.status(500).json({
-
+      return res.status(500).json({
         success: false,
-
-        message:
-          "Unable to approve request"
-
+        message: "Unable to approve request"
       });
-
     }
-
   }
 );
 
 
 /* =========================================================
-   ADMIN REJECT
+   ADMIN REJECT PUBLIC WORKER REQUEST
 ========================================================= */
 
 router.patch(
   "/public-worker-requests/:id/reject",
   adminAuth,
   async (req, res) => {
-
     try {
-
       const request =
         await PublicWorkerRequest.findById(
           req.params.id
         );
 
-
       if (!request) {
-
         return res.status(404).json({
-
           success: false,
-
-          message:
-            "Public worker request not found"
-
+          message: "Public worker request not found"
         });
-
       }
 
-
-      if (
-        request.adminStatus !==
-        "Pending"
-      ) {
-
+      if (request.adminStatus !== "Pending") {
         return res.status(400).json({
-
           success: false,
-
-          message:
-            "Request already processed"
-
+          message: "Request already processed"
         });
-
       }
 
-
-      request.adminStatus =
-        "Rejected";
-
-      request.status =
-        "Rejected";
-
-      request.adminNote =
-        req.body.adminNote || "";
+      request.adminStatus = "Rejected";
+      request.status = "Rejected";
+      request.adminNote = req.body.adminNote || "";
 
       await request.save();
 
-
-      res.json({
-
+      return res.json({
         success: true,
-
-        message:
-          "Worker request rejected",
-
+        message: "Worker request rejected",
         request
-
       });
 
-    }
-
-    catch (error) {
-
+    } catch (error) {
       console.error(
         "ADMIN REJECT PUBLIC REQUEST ERROR:",
         error
       );
 
-      res.status(500).json({
-
+      return res.status(500).json({
         success: false,
-
-        message:
-          "Unable to reject request"
-
+        message: "Unable to reject request"
       });
-
     }
-
   }
 );
+
+
 /* =========================================================
-ADMIN LOGIN
+   ADMIN LOGIN
 ========================================================= */
 
 router.post("/login", async (req, res) => {
-
   try {
-
-    const admin =
-      await Admin
-        .findOne({
-          email:
-            String(
-              req.body.email || ""
-            ).toLowerCase()
-        })
-        .select("+password");
+    const admin = await Admin
+      .findOne({
+        email: String(
+          req.body.email || ""
+        ).toLowerCase()
+      })
+      .select("+password");
 
     if (
       !admin ||
@@ -439,34 +301,29 @@ router.post("/login", async (req, res) => {
         req.body.password || ""
       ))
     ) {
-
       return res.status(401).json({
         success: false,
         message: "Invalid credentials"
       });
-
     }
 
     if (!admin.isActive) {
-
       return res.status(403).json({
         success: false,
         message: "Admin inactive"
       });
-
     }
 
-    const token =
-      jwt.sign(
-        {
-          adminId: admin._id,
-          role: "admin"
-        },
-        process.env.JWT_SECRET,
-        {
-          expiresIn: "30d"
-        }
-      );
+    const token = jwt.sign(
+      {
+        adminId: admin._id,
+        role: "admin"
+      },
+      process.env.JWT_SECRET,
+      {
+        expiresIn: "30d"
+      }
+    );
 
     return res.json({
       success: true,
@@ -479,33 +336,25 @@ router.post("/login", async (req, res) => {
     });
 
   } catch (err) {
-
-    console.error(
-      "ADMIN LOGIN ERROR:",
-      err
-    );
+    console.error("ADMIN LOGIN ERROR:", err);
 
     return res.status(500).json({
       success: false,
       message: "Login failed"
     });
-
   }
-
 });
 
 
 /* =========================================================
-ADMIN DASHBOARD
+   ADMIN DASHBOARD
 ========================================================= */
 
 router.get(
   "/dashboard",
   adminAuth,
   async (req, res) => {
-
     try {
-
       const [
         total,
         pending,
@@ -516,17 +365,14 @@ router.get(
         joined,
         subs
       ] = await Promise.all([
-
         Contractor.countDocuments(),
 
         Contractor.countDocuments({
-          verificationStatus:
-            "Pending"
+          verificationStatus: "Pending"
         }),
 
         Contractor.countDocuments({
-          verificationStatus:
-            "Approved"
+          verificationStatus: "Approved"
         }),
 
         Job.countDocuments(),
@@ -549,15 +395,13 @@ router.get(
         Subscription.find({
           status: "Active"
         })
-
       ]);
 
-      const revenue =
-        subs.reduce(
-          (sum, item) =>
-            sum + (item.price || 0),
-          0
-        );
+      const revenue = subs.reduce(
+        (sum, item) =>
+          sum + (item.price || 0),
+        0
+      );
 
       return res.json({
         success: true,
@@ -574,42 +418,30 @@ router.get(
       });
 
     } catch (err) {
-
-      console.error(
-        "ADMIN DASHBOARD ERROR:",
-        err
-      );
+      console.error("ADMIN DASHBOARD ERROR:", err);
 
       return res.status(500).json({
         success: false,
-        message:
-          "Unable to load dashboard"
+        message: "Unable to load dashboard"
       });
-
     }
-
   }
 );
 
 
 /* =========================================================
-GET CONTRACTORS
+   GET CONTRACTORS
 ========================================================= */
 
 router.get(
   "/contractors",
   adminAuth,
   async (req, res) => {
-
     try {
-
-      const contractors =
-        await Contractor
-          .find()
-          .select("-password")
-          .sort({
-            createdAt: -1
-          });
+      const contractors = await Contractor
+        .find()
+        .select("-password")
+        .sort({ createdAt: -1 });
 
       return res.json({
         success: true,
@@ -617,35 +449,26 @@ router.get(
       });
 
     } catch (err) {
-
-      console.error(
-        "ADMIN CONTRACTORS ERROR:",
-        err
-      );
+      console.error("ADMIN CONTRACTORS ERROR:", err);
 
       return res.status(500).json({
         success: false,
-        message:
-          "Unable to load contractors"
+        message: "Unable to load contractors"
       });
-
     }
-
   }
 );
 
 
 /* =========================================================
-UPDATE CONTRACTOR
+   UPDATE CONTRACTOR
 ========================================================= */
 
 router.patch(
   "/contractors/:id",
   adminAuth,
   async (req, res) => {
-
     try {
-
       const allowed = [
         "verificationStatus",
         "isActive"
@@ -654,16 +477,9 @@ router.patch(
       const update = {};
 
       allowed.forEach(key => {
-
-        if (
-          req.body[key] !== undefined
-        ) {
-
-          update[key] =
-            req.body[key];
-
+        if (req.body[key] !== undefined) {
+          update[key] = req.body[key];
         }
-
       });
 
       const contractor =
@@ -671,19 +487,16 @@ router.patch(
           req.params.id,
           update,
           {
-            new: true
+            new: true,
+            runValidators: true
           }
-        )
-        .select("-password");
+        ).select("-password");
 
       if (!contractor) {
-
         return res.status(404).json({
           success: false,
-          message:
-            "Contractor not found"
+          message: "Contractor not found"
         });
-
       }
 
       return res.json({
@@ -692,247 +505,145 @@ router.patch(
       });
 
     } catch (err) {
-
-      console.error(
-        "UPDATE CONTRACTOR ERROR:",
-        err
-      );
+      console.error("UPDATE CONTRACTOR ERROR:", err);
 
       return res.status(500).json({
         success: false,
-        message:
-          "Unable to update contractor"
+        message: "Unable to update contractor"
       });
-
     }
-
   }
 );
 
 
 /* =========================================================
-ADMIN ADD JOB FOR CONTRACTOR
-=========================================================
-
-Admin किसी भी contractor के behalf पर job create कर सकता है.
-
-POST:
- /admin/contractors/:contractorId/jobs
-
+   ADMIN ADD JOB FOR CONTRACTOR
 ========================================================= */
 
 router.post(
   "/contractors/:contractorId/jobs",
   adminAuth,
   async (req, res) => {
-
     try {
-
       const contractor =
         await Contractor.findById(
           req.params.contractorId
         );
 
       if (!contractor) {
-
         return res.status(404).json({
           success: false,
-          message:
-            "Contractor not found"
+          message: "Contractor not found"
         });
-
       }
 
-      const b =
-        req.body || {};
-
-
-      /* =====================================================
-         BASIC VALUES
-      ===================================================== */
+      const b = req.body || {};
 
       const companyName =
-        String(
-          b.companyName || ""
-        ).trim() ||
+        String(b.companyName || "").trim() ||
         contractor.contractorName ||
         "N/A";
 
       const companyLocation =
-        String(
-          b.companyLocation || ""
-        ).trim();
+        String(b.companyLocation || "").trim();
 
       const jobTitle =
-        String(
-          b.jobTitle || ""
-        ).trim();
+        String(b.jobTitle || "").trim();
 
       const qualification =
-        String(
-          b.qualification || ""
-        ).trim();
+        String(b.qualification || "").trim();
 
       const trade =
-        String(
-          b.trade || ""
-        ).trim();
-
-
-      /* =====================================================
-         REQUIRED FIELDS
-      ===================================================== */
+        String(b.trade || "").trim();
 
       if (!jobTitle) {
-
         return res.status(400).json({
           success: false,
-          message:
-            "Job title is required"
+          message: "Job title is required"
         });
-
       }
 
       if (!companyLocation) {
-
         return res.status(400).json({
           success: false,
-          message:
-            "Location is required"
+          message: "Location is required"
         });
-
       }
 
       if (!qualification) {
-
         return res.status(400).json({
           success: false,
-          message:
-            "Qualification is required"
+          message: "Qualification is required"
         });
-
       }
 
       if (!trade) {
-
         return res.status(400).json({
           success: false,
-          message:
-            "Trade is required"
+          message: "Trade is required"
         });
-
       }
 
       if (
-        b.experienceMin ===
-          undefined ||
-        b.experienceMin ===
-          null ||
+        b.experienceMin === undefined ||
+        b.experienceMin === null ||
         b.experienceMin === ""
       ) {
-
         return res.status(400).json({
           success: false,
-          message:
-            "Experience is required"
+          message: "Experience is required"
         });
-
       }
-
-
-      /* =====================================================
-         EXPERIENCE
-      ===================================================== */
 
       const experienceMin =
-        Number(
-          b.experienceMin
-        );
+        Number(b.experienceMin);
 
       if (
-        Number.isNaN(
-          experienceMin
-        ) ||
+        !Number.isFinite(experienceMin) ||
         experienceMin < 0
       ) {
-
         return res.status(400).json({
           success: false,
-          message:
-            "Invalid minimum experience"
+          message: "Invalid minimum experience"
         });
-
       }
-
 
       const experienceMax =
         b.experienceMax === "" ||
-        b.experienceMax ===
-          undefined ||
-        b.experienceMax ===
-          null
+        b.experienceMax === undefined ||
+        b.experienceMax === null
           ? 99
-          : Number(
-              b.experienceMax
-            );
+          : Number(b.experienceMax);
 
       if (
-        Number.isNaN(
-          experienceMax
-        ) ||
-        experienceMax <
-          experienceMin
+        !Number.isFinite(experienceMax) ||
+        experienceMax < experienceMin
       ) {
-
         return res.status(400).json({
           success: false,
-          message:
-            "Invalid maximum experience"
+          message: "Invalid maximum experience"
         });
-
       }
-
-
-      /* =====================================================
-         WORKERS REQUIRED
-         
-         अभी optional रखा गया है.
-         अगर खाली है तो null.
-      ===================================================== */
 
       const workersRequired =
         b.workersRequired === "" ||
-        b.workersRequired ===
-          null ||
-        b.workersRequired ===
-          undefined
+        b.workersRequired === null ||
+        b.workersRequired === undefined
           ? null
-          : Number(
-              b.workersRequired
-            );
+          : Number(b.workersRequired);
 
       if (
         workersRequired !== null &&
         (
-          !Number.isInteger(
-            workersRequired
-          ) ||
+          !Number.isInteger(workersRequired) ||
           workersRequired < 1
         )
       ) {
-
         return res.status(400).json({
           success: false,
-          message:
-            "Invalid workers required"
+          message: "Invalid workers required"
         });
-
       }
-
-
-      /* =====================================================
-         GENDER
-      ===================================================== */
 
       const allowedGender = [
         "Any",
@@ -943,157 +654,79 @@ router.post(
 
       const gender =
         allowedGender.includes(
-          String(
-            b.gender || ""
-          )
+          String(b.gender || "")
         )
-          ? String(
-              b.gender
-            )
+          ? String(b.gender)
           : "Any";
-
-
-      /* =====================================================
-         SALARY
-      ===================================================== */
 
       const salaryMin =
         b.salaryMin === "" ||
-        b.salaryMin ===
-          null ||
-        b.salaryMin ===
-          undefined
+        b.salaryMin === null ||
+        b.salaryMin === undefined
           ? 0
-          : Number(
-              b.salaryMin
-            );
+          : Number(b.salaryMin);
 
       const salaryMax =
         b.salaryMax === "" ||
-        b.salaryMax ===
-          null ||
-        b.salaryMax ===
-          undefined
+        b.salaryMax === null ||
+        b.salaryMax === undefined
           ? 0
-          : Number(
-              b.salaryMax
-            );
-
+          : Number(b.salaryMax);
 
       if (
-        Number.isNaN(
-          salaryMin
-        ) ||
+        !Number.isFinite(salaryMin) ||
         salaryMin < 0
       ) {
-
         return res.status(400).json({
           success: false,
-          message:
-            "Invalid minimum salary"
+          message: "Invalid minimum salary"
         });
-
       }
 
       if (
-        Number.isNaN(
-          salaryMax
-        ) ||
+        !Number.isFinite(salaryMax) ||
         salaryMax < 0
       ) {
-
         return res.status(400).json({
           success: false,
-          message:
-            "Invalid maximum salary"
+          message: "Invalid maximum salary"
         });
-
       }
-
-
-      /* =====================================================
-         SKILLS
-      ===================================================== */
 
       let skills = [];
 
-      if (
-        Array.isArray(
-          b.skills
-        )
-      ) {
-
-        skills =
-          b.skills
-            .flatMap(item =>
-              String(
-                item || ""
-              ).split(",")
-            )
-            .map(item =>
-              String(
-                item || ""
-              ).trim()
-            )
-            .filter(Boolean);
+      if (Array.isArray(b.skills)) {
+        skills = b.skills
+          .flatMap(item =>
+            String(item || "").split(",")
+          )
+          .map(item => String(item || "").trim())
+          .filter(Boolean);
 
       } else {
-
-        skills =
-          String(
-            b.skills || ""
-          )
-            .split(",")
-            .map(item =>
-              item.trim()
-            )
-            .filter(Boolean);
-
+        skills = String(b.skills || "")
+          .split(",")
+          .map(item => item.trim())
+          .filter(Boolean);
       }
 
-
-      /* =====================================================
-         JOB DATA
-      ===================================================== */
-
       const jobData = {
-
         companyName,
-
         companyLocation,
-
         jobTitle,
-
         qualification,
-
         trade,
-
         workersRequired,
-
         gender,
-
         experienceMin,
-
         experienceMax,
-
         salaryMin,
-
         salaryMax,
-
         skills,
-
-        contractorId:
-          contractor._id
-
+        contractorId: contractor._id
       };
 
-
-      /* =====================================================
-         OPTIONAL FIELDS
-      ===================================================== */
-
       const optionalFields = [
-
         "plantUnit",
         "department",
         "jobType",
@@ -1101,121 +734,67 @@ router.post(
         "joiningDate",
         "lastDate",
         "benefits"
-
       ];
 
-      optionalFields.forEach(
-        field => {
-
-          if (
-            b[field] !==
-            undefined
-          ) {
-
-            jobData[field] =
-              b[field];
-
-          }
-
+      optionalFields.forEach(field => {
+        if (b[field] !== undefined) {
+          jobData[field] = b[field];
         }
-      );
+      });
 
-
-      /* =====================================================
-         CREATE JOB
-      ===================================================== */
-
-      const job =
-        await Job.create(
-          jobData
-        );
-
+      const job = await Job.create(jobData);
 
       return res.status(201).json({
-
         success: true,
-
-        message:
-          "Job added successfully for contractor",
-
+        message: "Job added successfully for contractor",
         job
-
       });
 
     } catch (err) {
-
       console.error(
         "ADMIN CREATE CONTRACTOR JOB ERROR:",
         err
       );
 
-
-      if (
-        err &&
-        err.name ===
-          "ValidationError"
-      ) {
-
+      if (err && err.name === "ValidationError") {
         const validationMessages =
-          Object.values(
-            err.errors || {}
-          )
-          .map(
-            item =>
-              item.message
-          )
-          .join(", ");
+          Object.values(err.errors || {})
+            .map(item => item.message)
+            .join(", ");
 
         return res.status(400).json({
-
           success: false,
-
           message:
             validationMessages ||
             "Job validation failed"
-
         });
-
       }
 
-
       return res.status(500).json({
-
         success: false,
-
-        message:
-          err.message ||
-          "Unable to create job"
-
+        message: err.message || "Unable to create job"
       });
-
     }
-
   }
 );
 
 
 /* =========================================================
-GET ADMIN JOBS
+   GET ADMIN JOBS
 ========================================================= */
 
 router.get(
   "/jobs",
   adminAuth,
   async (req, res) => {
-
     try {
-
-      const jobs =
-        await Job
-          .find()
-          .populate(
-            "contractorId",
-            "contractorName mobile"
-          )
-          .sort({
-            createdAt: -1
-          });
+      const jobs = await Job
+        .find()
+        .populate(
+          "contractorId",
+          "contractorName mobile"
+        )
+        .sort({ createdAt: -1 });
 
       return res.json({
         success: true,
@@ -1223,55 +802,43 @@ router.get(
       });
 
     } catch (err) {
-
-      console.error(
-        "ADMIN JOBS ERROR:",
-        err
-      );
+      console.error("ADMIN JOBS ERROR:", err);
 
       return res.status(500).json({
         success: false,
-        message:
-          "Unable to load jobs"
+        message: "Unable to load jobs"
       });
-
     }
-
   }
 );
 
 
 /* =========================================================
-ADMIN CLOSE JOB
+   ADMIN CLOSE JOB
 ========================================================= */
 
 router.patch(
   "/jobs/:id/close",
   adminAuth,
   async (req, res) => {
-
     try {
-
-      const job =
-        await Job.findByIdAndUpdate(
-          req.params.id,
-          {
-            status: "Closed",
-            isClosedByAdmin: true
-          },
-          {
-            new: true
-          }
-        );
+      const job = await Job.findByIdAndUpdate(
+        req.params.id,
+        {
+          status: "Closed",
+          isClosedByAdmin: true
+        },
+        {
+          new: true,
+          runValidators: true
+        }
+      );
 
       if (!job) {
-
         return res.status(404).json({
           success: false,
-          message:
-            "Job not found"
+          message: "Job not found"
         });
-
       }
 
       return res.json({
@@ -1280,142 +847,389 @@ router.patch(
       });
 
     } catch (err) {
-
-      console.error(
-        "ADMIN CLOSE JOB ERROR:",
-        err
-      );
+      console.error("ADMIN CLOSE JOB ERROR:", err);
 
       return res.status(500).json({
         success: false,
-        message:
-          "Unable to close job"
+        message: "Unable to close job"
       });
-
     }
-
   }
 );
+
+
 /* =========================================================
-ADMIN REOPEN JOB
+   ADMIN REOPEN JOB
 ========================================================= */
 
 router.patch(
   "/jobs/:id/reopen",
   adminAuth,
   async (req, res) => {
-
     try {
-
-      const job =
-        await Job.findById(
-          req.params.id
-        );
+      const job = await Job.findById(req.params.id);
 
       if (!job) {
-
         return res.status(404).json({
           success: false,
-          message:
-            "Job not found"
+          message: "Job not found"
         });
-
       }
 
+      if (job.status !== "Closed") {
+        return res.status(400).json({
+          success: false,
+          message: "Job is already open"
+        });
+      }
 
-      /* =====================================================
-         ALREADY OPEN
-      ===================================================== */
+      job.isClosedByAdmin = false;
+
+      const required = Number(job.workersRequired);
+      const filled = Number(job.workersFilled || 0);
 
       if (
-        job.status !== "Closed"
+        job.workersRequired !== null &&
+        job.workersRequired !== undefined &&
+        required > 0 &&
+        filled >= required
       ) {
-
         return res.status(400).json({
           success: false,
           message:
-            "Job is already open"
+            "All vacancies are filled. Increase Workers Required before reopening this job."
         });
-
       }
 
-
-      /* =====================================================
-         REOPEN JOB
-      ===================================================== */
-
-      job.status =
-        "Active";
-
-      job.isClosedByAdmin =
-        false;
-
+      if (
+        job.workersRequired !== null &&
+        job.workersRequired !== undefined &&
+        required > 0 &&
+        filled > 0
+      ) {
+        job.status = "Partially Filled";
+      } else {
+        job.status = "Active";
+      }
 
       await job.save();
 
-
       return res.json({
-
         success: true,
-
-        message:
-          "Job reopened successfully",
-
+        message: "Job reopened successfully",
         job
-
       });
 
     } catch (err) {
-
-      console.error(
-        "ADMIN REOPEN JOB ERROR:",
-        err
-      );
+      console.error("ADMIN REOPEN JOB ERROR:", err);
 
       return res.status(500).json({
         success: false,
-        message:
-          "Unable to reopen job"
+        message: "Unable to reopen job"
       });
-
     }
-
   }
 );
 
+
 /* =========================================================
-REFERRALS
+   ADMIN EDIT JOB
+   PATCH /api/admin/jobs/:id
+========================================================= */
+
+router.patch(
+  "/jobs/:id",
+  adminAuth,
+  async (req, res) => {
+    try {
+      const job = await Job.findById(req.params.id);
+
+      if (!job) {
+        return res.status(404).json({
+          success: false,
+          message: "Job not found"
+        });
+      }
+
+      const allowedFields = [
+        "jobTitle",
+        "companyName",
+        "companyLocation",
+        "workersRequired",
+        "qualification",
+        "trade",
+        "gender",
+        "salaryMin",
+        "salaryMax"
+      ];
+
+      const body = req.body || {};
+
+      /* VALIDATE JOB TITLE */
+
+      if (body.jobTitle !== undefined) {
+        const title = String(body.jobTitle).trim();
+
+        if (!title) {
+          return res.status(400).json({
+            success: false,
+            message: "Job title is required"
+          });
+        }
+
+        job.jobTitle = title;
+      }
+
+      /* UPDATE TEXT FIELDS */
+
+      const textFields = [
+        "companyName",
+        "companyLocation",
+        "qualification",
+        "trade"
+      ];
+
+      textFields.forEach(field => {
+        if (body[field] !== undefined) {
+          job[field] = String(body[field]).trim();
+        }
+      });
+
+      /* VALIDATE WORKERS REQUIRED */
+
+      if (body.workersRequired !== undefined) {
+        const required = Number(body.workersRequired);
+        const filled = Number(job.workersFilled || 0);
+
+        if (
+          !Number.isInteger(required) ||
+          required < 1
+        ) {
+          return res.status(400).json({
+            success: false,
+            message: "Workers Required must be a positive whole number"
+          });
+        }
+
+        if (required < filled) {
+          return res.status(400).json({
+            success: false,
+            message:
+              `Workers Required cannot be less than ${filled} already filled workers`
+          });
+        }
+
+        job.workersRequired = required;
+      }
+
+      /* GENDER */
+
+      if (body.gender !== undefined) {
+        const allowedGender = [
+          "Any",
+          "Male",
+          "Female",
+          "Other"
+        ];
+
+        if (!allowedGender.includes(body.gender)) {
+          return res.status(400).json({
+            success: false,
+            message: "Invalid gender"
+          });
+        }
+
+        job.gender = body.gender;
+      }
+
+      /* SALARY VALIDATION */
+
+      for (const field of ["salaryMin", "salaryMax"]) {
+        if (body[field] !== undefined) {
+          const value = Number(body[field]);
+
+          if (
+            !Number.isFinite(value) ||
+            value < 0
+          ) {
+            return res.status(400).json({
+              success: false,
+              message: `Invalid ${field}`
+            });
+          }
+
+          job[field] = value;
+        }
+      }
+
+      if (
+        Number(job.salaryMax || 0) > 0 &&
+        Number(job.salaryMin || 0) >
+          Number(job.salaryMax || 0)
+      ) {
+        return res.status(400).json({
+          success: false,
+          message: "Minimum salary cannot exceed maximum salary"
+        });
+      }
+
+      /* UPDATE STATUS WITHOUT OVERRIDING ADMIN CLOSE */
+
+      if (job.isClosedByAdmin !== true) {
+        const required = Number(job.workersRequired);
+        const filled = Number(job.workersFilled || 0);
+
+        if (
+          job.workersRequired !== null &&
+          job.workersRequired !== undefined &&
+          required > 0
+        ) {
+          if (filled >= required) {
+            job.status = "Closed";
+          } else if (filled > 0) {
+            job.status = "Partially Filled";
+          } else {
+            job.status = "Active";
+          }
+        }
+      }
+
+      await job.save();
+
+      return res.json({
+        success: true,
+        message: "Job updated successfully",
+        job
+      });
+
+    } catch (err) {
+      console.error("ADMIN EDIT JOB ERROR:", err);
+
+      if (err.name === "ValidationError") {
+        return res.status(400).json({
+          success: false,
+          message: Object.values(err.errors || {})
+            .map(item => item.message)
+            .join(", ")
+        });
+      }
+
+      return res.status(500).json({
+        success: false,
+        message: err.message || "Unable to update job"
+      });
+    }
+  }
+);
+
+
+/* =========================================================
+   ADMIN DELETE JOB
+   DELETE /api/admin/jobs/:id
+
+   Safety:
+   - Referral exists => Cannot delete
+   - Public worker request exists => Cannot delete
+   - Joined worker exists => Cannot delete
+========================================================= */
+
+router.delete(
+  "/jobs/:id",
+  adminAuth,
+  async (req, res) => {
+    try {
+      const job = await Job.findById(req.params.id);
+
+      if (!job) {
+        return res.status(404).json({
+          success: false,
+          message: "Job not found"
+        });
+      }
+
+      /* CHECK REFERRALS */
+
+      const referralCount =
+        await Referral.countDocuments({
+          jobId: job._id
+        });
+
+      /* CHECK PUBLIC WORKER REQUESTS */
+
+      const publicRequestCount =
+        await PublicWorkerRequest.countDocuments({
+          jobId: job._id
+        });
+
+      /* CHECK JOINED WORKERS */
+
+      const filledWorkers =
+        Number(job.workersFilled || 0);
+
+      if (
+        referralCount > 0 ||
+        publicRequestCount > 0 ||
+        filledWorkers > 0
+      ) {
+        return res.status(409).json({
+          success: false,
+          message:
+            "This job has worker referrals, public applications or joined workers. Close the job instead of deleting it.",
+          details: {
+            referrals: referralCount,
+            publicRequests: publicRequestCount,
+            workersFilled: filledWorkers
+          }
+        });
+      }
+
+      await Job.findByIdAndDelete(job._id);
+
+      return res.json({
+        success: true,
+        message: "Job deleted successfully"
+      });
+
+    } catch (err) {
+      console.error("ADMIN DELETE JOB ERROR:", err);
+
+      return res.status(500).json({
+        success: false,
+        message: err.message || "Unable to delete job"
+      });
+    }
+  }
+);
+
+
+/* =========================================================
+   REFERRALS
 ========================================================= */
 
 router.get(
   "/referrals",
   adminAuth,
   async (req, res) => {
-
     try {
-
-      const referrals =
-        await Referral
-          .find()
-          .populate(
-            "jobId",
-            "jobTitle companyName"
-          )
-          .populate(
-            "referredBy",
-            "contractorName"
-          )
-          .populate(
-            "referredTo",
-            "contractorName"
-          )
-          .populate(
-            "janSevaKendraId",
-            "ownerName centerName referralCode"
-          )
-          .sort({
-            createdAt: -1
-          });
+      const referrals = await Referral
+        .find()
+        .populate(
+          "jobId",
+          "jobTitle companyName"
+        )
+        .populate(
+          "referredBy",
+          "contractorName"
+        )
+        .populate(
+          "referredTo",
+          "contractorName"
+        )
+        .populate(
+          "janSevaKendraId",
+          "ownerName centerName referralCode"
+        )
+        .sort({ createdAt: -1 });
 
       return res.json({
         success: true,
@@ -1423,42 +1237,32 @@ router.get(
       });
 
     } catch (err) {
-
-      console.error(
-        "ADMIN REFERRALS ERROR:",
-        err
-      );
+      console.error("ADMIN REFERRALS ERROR:", err);
 
       return res.status(500).json({
         success: false,
-        message:
-          "Unable to load referrals"
+        message: "Unable to load referrals"
       });
-
     }
-
   }
 );
 
 
 /* =========================================================
-SUBSCRIPTIONS
+   SUBSCRIPTIONS
 ========================================================= */
 
 router.get(
   "/subscriptions",
   adminAuth,
   async (req, res) => {
-
     try {
-
-      const subscriptions =
-        await Subscription
-          .find()
-          .populate(
-            "contractorId",
-            "contractorName mobile"
-          );
+      const subscriptions = await Subscription
+        .find()
+        .populate(
+          "contractorId",
+          "contractorName mobile"
+        );
 
       return res.json({
         success: true,
@@ -1466,20 +1270,13 @@ router.get(
       });
 
     } catch (err) {
-
-      console.error(
-        "ADMIN SUBSCRIPTIONS ERROR:",
-        err
-      );
+      console.error("ADMIN SUBSCRIPTIONS ERROR:", err);
 
       return res.status(500).json({
         success: false,
-        message:
-          "Unable to load subscriptions"
+        message: "Unable to load subscriptions"
       });
-
     }
-
   }
 );
 
