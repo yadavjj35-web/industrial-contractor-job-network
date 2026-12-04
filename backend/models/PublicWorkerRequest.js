@@ -62,6 +62,28 @@ const schema = new mongoose.Schema(
       default: null
     },
 
+    source: {
+      type: String,
+      enum: ["Public", "JanSevaKendra"],
+      default: "Public",
+      index: true
+    },
+
+    janSevaKendraId: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "JanSevaKendra",
+      default: null,
+      index: true
+    },
+
+    referralCode: {
+      type: String,
+      default: "",
+      uppercase: true,
+      trim: true,
+      index: true
+    },
+
     /*
      * Worker ko dikhne wala ID nahi hai.
      * Ye sirf secure status tracking ke liye hai.

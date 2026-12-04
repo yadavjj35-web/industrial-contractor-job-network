@@ -17,7 +17,7 @@ const schema = new mongoose.Schema({
 },
   source: {
   type: String,
-  enum: ["Contractor", "Public"],
+  enum: ["Contractor", "Public", "JanSevaKendra"],
   default: "Contractor"
 },
 
@@ -25,6 +25,19 @@ publicRequestId: {
   type: mongoose.Schema.Types.ObjectId,
   ref: "PublicWorkerRequest",
   default: null
+},
+janSevaKendraId: {
+  type: mongoose.Schema.Types.ObjectId,
+  ref: "JanSevaKendra",
+  default: null,
+  index: true
+},
+referralCode: {
+  type: String,
+  default: "",
+  uppercase: true,
+  trim: true,
+  index: true
 },
   referredTo: { type: mongoose.Schema.Types.ObjectId, ref: "Contractor", required: true },
   status: {
