@@ -1,1358 +1,935 @@
+
 <!doctype html>
 <html lang="en">
-
 <head>
-
-  <meta charset="utf-8">
-
-  <meta
-    name="viewport"
-    content="width=device-width, initial-scale=1"
-  >
-
-  <title>Referrals | Contractor Job Network</title>
-
-  <link
-    rel="stylesheet"
-    href="style.css"
-  >
-
-
-  <style>
-
-    /* =====================================================
-       REFERRAL TABS
-    ===================================================== */
-
-    .referral-tabs {
-
-      display: flex;
-
-      gap: 12px;
-
-      margin: 20px 0;
-
-      flex-wrap: wrap;
-
-    }
-
-
-    .referral-tab {
-
-      flex: 1;
-
-      min-width: 160px;
-
-      padding: 14px 18px;
-
-      border: 2px solid #ddd;
-
-      border-radius: 10px;
-
-      background: #fff;
-
-      color: #333;
-
-      font-size: 15px;
-
-      font-weight: 700;
-
-      cursor: pointer;
-
-      transition: 0.2s;
-
-    }
-
-
-    .referral-tab:hover {
-
-      border-color: #ffb300;
-
-    }
-
-
-    .referral-tab.active {
-
-      background: #ffb300;
-
-      border-color: #ffb300;
-
-      color: #111;
-
-    }
-
-
-    /* =====================================================
-       REFERRAL SECTIONS
-    ===================================================== */
-
-    .referral-section {
-
-      display: none;
-
-    }
-
-
-    .referral-section.active {
-
-      display: block;
-
-    }
-
-
-    /* =====================================================
-       STATUS BADGE
-    ===================================================== */
-
-    .badge {
-
-      display: inline-block;
-
-      margin-left: 8px;
-
-      padding: 4px 9px;
-
-      border-radius: 20px;
-
-      background: #eee;
-
-      color: #333;
-
-      font-size: 12px;
-
-      font-weight: 700;
-
-      vertical-align: middle;
-
-    }
-
-
-    /* =====================================================
-       ACTION BUTTONS
-    ===================================================== */
-
-    .actions {
-
-      display: flex;
-
-      gap: 8px;
-
-      flex-wrap: wrap;
-
-      margin-top: 12px;
-
-    }
-
-
-    .actions .small {
-
-      padding: 8px 14px;
-
-      border: none;
-
-      border-radius: 7px;
-
-      cursor: pointer;
-
-      font-weight: 600;
-
-      background: #ffb300;
-
-      color: #111;
-
-      transition: 0.2s;
-
-    }
-
-
-    .actions .small:hover {
-
-      opacity: 0.85;
-
-      transform: translateY(-1px);
-
-    }
-
-
-    .muted {
-
-      color: #777;
-
-    }
-
-
-    /* =====================================================
-       REFERRAL CARD
-    ===================================================== */
-
-    .referral-card {
-
-      margin-top: 15px;
-
-      padding: 18px;
-
-      border-radius: 12px;
-
-      background: #fff;
-
-      border: 1px solid #eee;
-
-      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.06);
-
-    }
-
-
-    .referral-card h3 {
-
-      margin-bottom: 10px;
-
-    }
-
-
-    .referral-card p {
-
-      margin: 7px 0;
-
-      line-height: 1.5;
-
-    }
-
-
-    /* =====================================================
-       MOBILE
-    ===================================================== */
-
-    @media (max-width: 600px) {
-
-      .referral-tabs {
-
-        gap: 8px;
-
-      }
-
-
-      .referral-tab {
-
-        min-width: 100%;
-
-        padding: 13px;
-
-      }
-
-
-      .referral-card {
-
-        padding: 15px;
-
-      }
-
-    }
-
-  </style>
-
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Job Wise Referrals | Contractor Job Network</title>
+<link rel="stylesheet" href="style.css">
+
+<style>
+:root{
+  --primary:#2563eb;
+  --dark:#14213d;
+  --light:#f3f6fc;
+  --border:#e5eaf2;
+  --green:#059669;
+  --orange:#f59e0b;
+  --red:#dc2626;
+}
+
+*{box-sizing:border-box}
+
+body{
+  background:#f4f7fc;
+  color:#1e293b;
+}
+
+.container{
+  max-width:1250px;
+  margin:auto;
+  padding:22px 16px;
+}
+
+.page-heading{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  flex-wrap:wrap;
+  gap:12px;
+  margin-bottom:20px;
+}
+
+.page-heading h1{
+  margin:0;
+  font-size:27px;
+  color:var(--dark);
+}
+
+.page-heading p{
+  margin:6px 0 0;
+  color:#64748b;
+}
+
+.referral-tabs{
+  display:flex;
+  gap:10px;
+  flex-wrap:wrap;
+  margin:20px 0;
+}
+
+.referral-tab{
+  flex:1;
+  min-width:150px;
+  padding:14px;
+  border:1px solid var(--border);
+  background:white;
+  border-radius:12px;
+  font-weight:800;
+  cursor:pointer;
+  color:#475569;
+}
+
+.referral-tab.active{
+  background:var(--primary);
+  color:white;
+  border-color:var(--primary);
+}
+
+.stats-grid{
+  display:grid;
+  grid-template-columns:repeat(4,minmax(0,1fr));
+  gap:13px;
+  margin:20px 0;
+}
+
+.stat-card{
+  background:white;
+  padding:17px;
+  border-radius:14px;
+  border:1px solid var(--border);
+  box-shadow:0 4px 15px #0f172a08;
+}
+
+.stat-card span{
+  display:block;
+  color:#64748b;
+  font-size:13px;
+  font-weight:600;
+}
+
+.stat-card strong{
+  display:block;
+  font-size:27px;
+  margin-top:7px;
+  color:var(--dark);
+}
+
+.toolbar{
+  background:white;
+  padding:16px;
+  border-radius:14px;
+  border:1px solid var(--border);
+  display:grid;
+  grid-template-columns:2fr 1fr 1fr 1fr;
+  gap:12px;
+  margin-bottom:20px;
+}
+
+.field label{
+  display:block;
+  font-size:12px;
+  font-weight:800;
+  color:#475569;
+  margin-bottom:6px;
+}
+
+.field input,
+.field select{
+  width:100%;
+  padding:11px;
+  border:1px solid #dbe2ed;
+  border-radius:9px;
+  outline:none;
+  background:white;
+  min-width:0;
+}
+
+.field input:focus,
+.field select:focus{
+  border-color:var(--primary);
+}
+
+.btn{
+  border:0;
+  padding:11px 15px;
+  border-radius:9px;
+  cursor:pointer;
+  font-weight:800;
+  transition:.2s;
+}
+
+.btn:hover{opacity:.88;transform:translateY(-1px)}
+
+.btn-primary{background:var(--primary);color:white}
+.btn-success{background:var(--green);color:white}
+.btn-orange{background:#fbbf24;color:#111827}
+.btn-light{background:#eaf0fa;color:#334155}
+.btn-danger{background:#fee2e2;color:#991b1b}
+
+.export-row{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  flex-wrap:wrap;
+  gap:10px;
+  margin-bottom:16px;
+}
+
+.job-grid{
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:15px;
+}
+
+.job-card{
+  background:white;
+  padding:18px;
+  border:1px solid var(--border);
+  border-radius:15px;
+  cursor:pointer;
+  transition:.2s;
+  box-shadow:0 4px 15px #0f172a08;
+}
+
+.job-card:hover{
+  transform:translateY(-3px);
+  border-color:#93b4fa;
+  box-shadow:0 8px 22px #2563eb14;
+}
+
+.job-card h3{
+  margin:0 0 8px;
+  color:var(--dark);
+  font-size:18px;
+}
+
+.job-company{
+  color:#64748b;
+  font-size:13px;
+  margin-bottom:13px;
+}
+
+.job-counts{
+  display:grid;
+  grid-template-columns:repeat(4,1fr);
+  gap:7px;
+}
+
+.job-count{
+  background:#f5f7fb;
+  border-radius:9px;
+  text-align:center;
+  padding:10px 4px;
+}
+
+.job-count strong{
+  display:block;
+  font-size:19px;
+}
+
+.job-count span{
+  display:block;
+  color:#64748b;
+  font-size:10px;
+  margin-top:3px;
+}
+
+.job-footer{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  margin-top:14px;
+  padding-top:12px;
+  border-top:1px solid var(--border);
+  color:#64748b;
+  font-size:12px;
+}
+
+.section{
+  display:none;
+}
+
+.section.active{
+  display:block;
+}
+
+.details-header{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  flex-wrap:wrap;
+  gap:12px;
+  background:white;
+  padding:17px;
+  border-radius:13px;
+  border:1px solid var(--border);
+  margin-bottom:16px;
+}
+
+.details-header h2{
+  margin:0;
+  color:var(--dark);
+}
+
+.referral-list{
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:13px;
+}
+
+.referral-card{
+  background:white;
+  border:1px solid var(--border);
+  border-radius:13px;
+  padding:16px;
+  box-shadow:0 3px 12px #0f172a08;
+}
+
+.referral-card h3{
+  margin:0 0 12px;
+  font-size:17px;
+}
+
+.referral-card p{
+  margin:7px 0;
+  font-size:13px;
+  line-height:1.5;
+  overflow-wrap:anywhere;
+}
+
+.badge{
+  display:inline-block;
+  padding:4px 9px;
+  margin-left:5px;
+  border-radius:20px;
+  font-size:11px;
+  font-weight:800;
+  background:#e2e8f0;
+  color:#334155;
+}
+
+.badge-new{background:#dbeafe;color:#1d4ed8}
+.badge-accepted{background:#fef3c7;color:#92400e}
+.badge-joined{background:#d1fae5;color:#065f46}
+.badge-rejected{background:#fee2e2;color:#991b1b}
+
+.actions{
+  display:flex;
+  gap:7px;
+  flex-wrap:wrap;
+  margin-top:13px;
+}
+
+.actions button{
+  padding:8px 11px;
+  border:0;
+  border-radius:7px;
+  cursor:pointer;
+  font-size:12px;
+  font-weight:800;
+}
+
+.empty{
+  background:white;
+  border:1px dashed #cbd5e1;
+  padding:30px;
+  text-align:center;
+  border-radius:13px;
+  color:#64748b;
+  grid-column:1/-1;
+}
+
+.muted{color:#64748b}
+
+.hidden{display:none!important}
+
+@media(max-width:850px){
+  .toolbar{grid-template-columns:1fr 1fr}
+  .stats-grid{grid-template-columns:repeat(2,1fr)}
+}
+
+@media(max-width:600px){
+  .container{padding:15px 11px}
+  .page-heading h1{font-size:23px}
+  .job-grid,.referral-list{grid-template-columns:1fr}
+  .toolbar{grid-template-columns:1fr}
+  .job-counts{grid-template-columns:repeat(2,1fr)}
+  .referral-tab{min-width:100%}
+}
+</style>
 </head>
-
 
 <body>
 
+<header class="top-header">
+  <div class="header-container">
+    <a href="dashboard.html" class="brand">
+      <div class="brand-icon">🏠</div>
+      <div class="brand-text">
+        <h2>Contractor Job Network</h2>
+        <span>Industrial Workforce Management</span>
+      </div>
+    </a>
 
-  <!-- =====================================================
-       PROFESSIONAL HEADER
-  ===================================================== -->
+    <nav class="top-nav">
+      <a href="my-jobs.html" class="top-nav-item">💼 <span>My Jobs</span></a>
+      <a href="notifications.html" class="top-nav-item">🔔 <span>Notifications</span></a>
+    </nav>
 
-  <header class="top-header">
+    <button type="button" class="menu-btn" onclick="toggleMenu()">☰</button>
+  </div>
 
-
-    <div class="header-container">
-
-
-      <!-- BRAND -->
-
-      <a
-        href="dashboard.html"
-        class="brand"
-      >
-
-        <div class="brand-icon">
-          🏠
-        </div>
-
-
-        <div class="brand-text">
-
-          <h2>
-            Contractor Job Network
-          </h2>
-
-          <span>
-            Industrial Workforce Management
-          </span>
-
-        </div>
-
-      </a>
-
-
-      <!-- TOP NAVIGATION -->
-
-      <nav class="top-nav">
-
-
-        <a
-          href="my-jobs.html"
-          class="top-nav-item"
-        >
-
-          💼
-
-          <span>
-            My Jobs
-          </span>
-
-        </a>
-
-
-        <a
-          href="notifications.html"
-          class="top-nav-item"
-        >
-
-          🔔
-
-          <span>
-            Notifications
-          </span>
-
-        </a>
-
-
-      </nav>
-
-
-      <!-- HAMBURGER MENU -->
-
-      <button
-        type="button"
-        class="menu-btn"
-        onclick="toggleMenu()"
-        aria-label="Open Menu"
-      >
-
-        ☰
-
-      </button>
-
-
+  <div class="side-menu" id="sideMenu">
+    <div class="menu-header">
+      <div>
+        <h3>Menu</h3>
+        <p>Contractor Panel</p>
+      </div>
+      <button type="button" class="close-menu" onclick="toggleMenu()">✕</button>
     </div>
 
+    <a href="dashboard.html">🏠 Dashboard</a>
+    <a href="worker-search.html">🔎 Search Job for Worker</a>
+    <a href="add-job.html">➕ Add Job Requirement</a>
+    <a href="referrals.html" class="active">🔄 Referrals</a>
+    <a href="my-jobs.html">💼 My Jobs</a>
+    <a href="notifications.html">🔔 Notifications</a>
+    <a href="subscription.html">💳 Subscription Plan</a>
+    <a href="profile.html">👤 My Profile</a>
+    <div class="menu-divider"></div>
+    <button type="button" class="side-logout" onclick="logout()">🚪 Logout</button>
+  </div>
 
-    <!-- ===================================================
-         SIDE MENU
-    ==================================================== -->
+  <div class="menu-overlay" id="menuOverlay" onclick="toggleMenu()"></div>
+</header>
 
-    <div
-      class="side-menu"
-      id="sideMenu"
-    >
+<main class="container">
 
+  <div class="page-heading">
+    <div>
+      <h1>📊 Job Wise Referral Management</h1>
+      <p>Manage your received and sent worker referrals job by job.</p>
+    </div>
+    <button class="btn btn-light" onclick="loadReferrals()">↻ Refresh</button>
+  </div>
 
-      <!-- MENU HEADER -->
+  <div class="referral-tabs">
+    <button class="referral-tab active" id="receivedTab" onclick="showTab('received')">
+      📥 Received Referrals
+    </button>
+    <button class="referral-tab" id="sentTab" onclick="showTab('sent')">
+      📤 Sent Referrals
+    </button>
+  </div>
 
-      <div class="menu-header">
+  <div class="stats-grid">
+    <div class="stat-card">
+      <span>Total Referrals</span>
+      <strong id="totalCount">0</strong>
+    </div>
+    <div class="stat-card">
+      <span>New</span>
+      <strong id="newCount">0</strong>
+    </div>
+    <div class="stat-card">
+      <span>Accepted</span>
+      <strong id="acceptedCount">0</strong>
+    </div>
+    <div class="stat-card">
+      <span>Joined</span>
+      <strong id="joinedCount">0</strong>
+    </div>
+  </div>
 
-
-        <div>
-
-          <h3>
-            Menu
-          </h3>
-
-          <p>
-            Contractor Panel
-          </p>
-
-        </div>
-
-
-        <button
-          type="button"
-          class="close-menu"
-          onclick="toggleMenu()"
-          aria-label="Close Menu"
-        >
-
-          ✕
-
-        </button>
-
-
-      </div>
-
-
-      <!-- MENU LINKS -->
-
-      <a href="dashboard.html">
-
-        🏠 Dashboard
-
-      </a>
-
-
-      <a href="worker-search.html">
-
-        🔎 Search Job for Worker
-
-      </a>
-
-
-      <a href="add-job.html">
-
-        ➕ Add Job Requirement
-
-      </a>
-
-
-      <a
-        href="referrals.html"
-        class="active"
-      >
-
-        🔄 Referrals
-
-      </a>
-
-
-      <a href="my-jobs.html">
-
-        💼 My Jobs
-
-      </a>
-
-
-      <a href="notifications.html">
-
-        🔔 Notifications
-
-      </a>
-
-
-      <a href="subscription.html">
-
-        💳 Subscription Plan
-
-      </a>
-
-
-      <a href="profile.html">
-
-        👤 My Profile
-
-      </a>
-
-
-      <div class="menu-divider"></div>
-
-
-      <!-- LOGOUT -->
-
-      <button
-        type="button"
-        class="side-logout"
-        onclick="logout()"
-      >
-
-        🚪 Logout
-
-      </button>
-
-
+  <div class="toolbar">
+    <div class="field">
+      <label>🔎 Search</label>
+      <input id="searchInput" placeholder="Worker, mobile, company or job..." oninput="applyFilters()">
     </div>
 
-
-    <!-- ===================================================
-         BACKGROUND OVERLAY
-    ==================================================== -->
-
-    <div
-      class="menu-overlay"
-      id="menuOverlay"
-      onclick="toggleMenu()"
-    ></div>
-
-
-  </header>
-
-
-
-  <!-- =====================================================
-       MAIN CONTENT
-  ===================================================== -->
-
-  <main class="container">
-
-
-    <h1>
-      Referrals
-    </h1>
-
-
-    <!-- ===================================================
-         REFERRAL TABS
-    ==================================================== -->
-
-    <div class="referral-tabs">
-
-
-      <button
-        type="button"
-        id="receivedTab"
-        class="referral-tab active"
-        onclick="showReferralTab('received')"
-      >
-
-        📥 Received Referral
-
-      </button>
-
-
-      <button
-        type="button"
-        id="sentTab"
-        class="referral-tab"
-        onclick="showReferralTab('sent')"
-      >
-
-        📤 Send Referral
-
-      </button>
-
-
+    <div class="field">
+      <label>Status</label>
+      <select id="statusFilter" onchange="applyFilters()">
+        <option value="">All Status</option>
+        <option value="New">New</option>
+        <option value="Accepted">Accepted</option>
+        <option value="Joined">Joined</option>
+        <option value="Rejected">Rejected</option>
+      </select>
     </div>
 
+    <div class="field">
+      <label>From Date</label>
+      <input type="date" id="fromDate" onchange="applyFilters()">
+    </div>
 
+    <div class="field">
+      <label>To Date</label>
+      <input type="date" id="toDate" onchange="applyFilters()">
+    </div>
+  </div>
 
-    <!-- ===================================================
-         RECEIVED REFERRALS
-    ==================================================== -->
+  <div class="export-row">
+    <div class="muted" id="resultInfo">Loading referrals...</div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <button class="btn btn-light" onclick="clearFilters()">✖ Clear Filters</button>
+      <button class="btn btn-success" onclick="exportExcel()">📥 Export Excel</button>
+    </div>
+  </div>
 
-    <section
-      id="receivedSection"
-      class="referral-section active"
-    >
+  <section id="jobListSection" class="section active">
+    <div id="jobGrid" class="job-grid">
+      <div class="empty">Loading jobs and referrals...</div>
+    </div>
+  </section>
 
-
-      <div class="card">
-
-
-        <h2>
-          📥 Received Referrals
-        </h2>
-
-
-        <div id="received">
-
-          Loading...
-
-        </div>
-
-
+  <section id="jobDetailsSection" class="section">
+    <div class="details-header">
+      <div>
+        <h2 id="selectedJobTitle">Job Details</h2>
+        <p id="selectedJobCompany" class="muted"></p>
       </div>
-
-
-    </section>
-
-
-
-    <!-- ===================================================
-         SENT REFERRALS
-    ==================================================== -->
-
-    <section
-      id="sentSection"
-      class="referral-section"
-    >
-
-
-      <div class="card">
-
-
-        <h2>
-          📤 Sent Referrals
-        </h2>
-
-
-        <div id="sent">
-
-          Loading...
-
-        </div>
-
-
-      </div>
-
-
-    </section>
-
-
-  </main>
-
-
-
-  <!-- =====================================================
-       CONFIG
-  ===================================================== -->
-
-  <script src="js/config.js"></script>
-
-
-
-  <!-- =====================================================
-       REFERRAL JAVASCRIPT
-  ===================================================== -->
-
-  <script>
-
-
-    /* =====================================================
-       LOGIN CHECK
-    ===================================================== */
-
-    requireLogin();
-
-
-
-    /* =====================================================
-       HAMBURGER MENU
-    ===================================================== */
-
-    function toggleMenu() {
-
-      const menu =
-        document.getElementById("sideMenu");
-
-
-      const overlay =
-        document.getElementById("menuOverlay");
-
-
-      menu.classList.toggle("show");
-
-      overlay.classList.toggle("show");
-
-    }
-
-
-
-    /* =====================================================
-       REFERRAL TAB SWITCH
-    ===================================================== */
-
-    function showReferralTab(tab) {
-
-
-      const receivedSection =
-        document.getElementById(
-          "receivedSection"
-        );
-
-
-      const sentSection =
-        document.getElementById(
-          "sentSection"
-        );
-
-
-      const receivedTab =
-        document.getElementById(
-          "receivedTab"
-        );
-
-
-      const sentTab =
-        document.getElementById(
-          "sentTab"
-        );
-
-
-      /* ===================================================
-         RECEIVED
-      =================================================== */
-
-      if (tab === "received") {
-
-
-        receivedSection.classList.add(
-          "active"
-        );
-
-
-        sentSection.classList.remove(
-          "active"
-        );
-
-
-        receivedTab.classList.add(
-          "active"
-        );
-
-
-        sentTab.classList.remove(
-          "active"
-        );
-
-
-      }
-
-
-      /* ===================================================
-         SENT
-      =================================================== */
-
-      else {
-
-
-        sentSection.classList.add(
-          "active"
-        );
-
-
-        receivedSection.classList.remove(
-          "active"
-        );
-
-
-        sentTab.classList.add(
-          "active"
-        );
-
-
-        receivedTab.classList.remove(
-          "active"
-        );
-
-
-      }
-
-    }
-
-
-
-    /* =====================================================
-       REFERRAL STATUS FLOW
-
-       New
-        ├── Accepted
-        └── Rejected
-
-       Accepted
-        ├── Joined
-        └── Rejected
-
-       Joined = FINAL
-       Rejected = FINAL
-    ===================================================== */
-
-    const nextStatuses = {
-
-      New: [
-
-        "Accepted",
-
-        "Rejected"
-
-      ],
-
-
-      Accepted: [
-
-        "Joined",
-
-        "Rejected"
-
-      ]
-
+      <button class="btn btn-light" onclick="backToJobs()">← Back to Jobs</button>
+    </div>
+
+    <div class="export-row">
+      <span id="detailCount" class="muted"></span>
+      <button class="btn btn-success" onclick="exportExcel()">📥 Export This Job</button>
+    </div>
+
+    <div id="referralList" class="referral-list"></div>
+  </section>
+
+</main>
+
+<script src="js/config.js"></script>
+
+<script>
+requireLogin();
+
+let allReferrals = [];
+let currentFiltered = [];
+let currentTab = "received";
+let selectedJobKey = null;
+let selectedJobTitle = "";
+let selectedJobCompany = "";
+
+const nextStatuses = {
+  New:["Accepted","Rejected"],
+  Accepted:["Joined","Rejected"]
+};
+
+function toggleMenu(){
+  document.getElementById("sideMenu").classList.toggle("show");
+  document.getElementById("menuOverlay").classList.toggle("show");
+}
+
+function escapeHTML(value){
+  const div=document.createElement("div");
+  div.textContent=value==null?"":String(value);
+  return div.innerHTML;
+}
+
+function getJob(referral){
+  const job=referral.jobId;
+
+  if(job && typeof job==="object"){
+    return {
+      key:String(job._id || job.id || job.jobTitle || "unknown"),
+      title:job.jobTitle || job.title || "Untitled Job",
+      company:job.companyName || job.company || "-",
+      location:job.companyLocation || job.location || "-"
     };
+  }
 
+  return {
+    key:String(job || "unknown"),
+    title:"Job Details Unavailable",
+    company:"-",
+    location:"-"
+  };
+}
 
+function getReferralDate(referral){
+  const value=
+    referral.createdAt ||
+    referral.created_at ||
+    referral.referralDate ||
+    referral.date ||
+    referral.updatedAt;
 
-    /* =====================================================
-       HTML SECURITY
-    ===================================================== */
+  if(!value) return null;
 
-    function escapeHTML(value) {
+  const date=new Date(value);
+  return isNaN(date.getTime())?null:date;
+}
 
+function dateText(referral){
+  const date=getReferralDate(referral);
+  if(!date) return "-";
 
-      const div =
-        document.createElement("div");
+  return date.toLocaleDateString("en-IN",{
+    day:"2-digit",
+    month:"short",
+    year:"numeric"
+  });
+}
 
+function showTab(tab){
+  currentTab=tab;
+  selectedJobKey=null;
 
-      div.textContent =
-        value == null
-          ? ""
-          : String(value);
+  document.getElementById("receivedTab").classList.toggle("active",tab==="received");
+  document.getElementById("sentTab").classList.toggle("active",tab==="sent");
 
+  document.getElementById("jobListSection").classList.add("active");
+  document.getElementById("jobDetailsSection").classList.remove("active");
 
-      return div.innerHTML;
+  applyFilters();
+}
 
+function backToJobs(){
+  selectedJobKey=null;
+  document.getElementById("jobListSection").classList.add("active");
+  document.getElementById("jobDetailsSection").classList.remove("active");
+  renderJobs();
+}
+
+function clearFilters(){
+  document.getElementById("searchInput").value="";
+  document.getElementById("statusFilter").value="";
+  document.getElementById("fromDate").value="";
+  document.getElementById("toDate").value="";
+  applyFilters();
+}
+
+function getCurrentList(){
+  return allReferrals.filter(item=>item.direction===currentTab);
+}
+
+function applyFilters(){
+  const search=document.getElementById("searchInput").value.trim().toLowerCase();
+  const status=document.getElementById("statusFilter").value;
+  const from=document.getElementById("fromDate").value;
+  const to=document.getElementById("toDate").value;
+
+  const fromDate=from?new Date(from+"T00:00:00"):null;
+  const toDate=to?new Date(to+"T23:59:59.999"):null;
+
+  currentFiltered=getCurrentList().filter(referral=>{
+    const job=getJob(referral);
+    const worker=referral.workerName || "";
+    const mobile=referral.workerMobile || "";
+    const qualification=referral.qualification || "";
+    const statusValue=referral.status || "New";
+
+    const contractor=currentTab==="received"
+      ? referral.referredBy?.contractorName || ""
+      : referral.referredTo?.contractorName || "";
+
+    const searchable=[
+      worker,mobile,qualification,job.title,job.company,job.location,contractor
+    ].join(" ").toLowerCase();
+
+    if(search && !searchable.includes(search)) return false;
+    if(status && statusValue!==status) return false;
+
+    const date=getReferralDate(referral);
+
+    if(fromDate && (!date || date<fromDate)) return false;
+    if(toDate && (!date || date>toDate)) return false;
+
+    return true;
+  });
+
+  updateStats();
+
+  document.getElementById("resultInfo").textContent=
+    currentFiltered.length+" referrals found";
+
+  if(selectedJobKey!==null){
+    renderJobDetails();
+  }else{
+    renderJobs();
+  }
+}
+
+function updateStats(){
+  const total=currentFiltered.length;
+
+  document.getElementById("totalCount").textContent=total;
+  document.getElementById("newCount").textContent=
+    currentFiltered.filter(x=>(x.status||"New")==="New").length;
+  document.getElementById("acceptedCount").textContent=
+    currentFiltered.filter(x=>x.status==="Accepted").length;
+  document.getElementById("joinedCount").textContent=
+    currentFiltered.filter(x=>x.status==="Joined").length;
+}
+
+function renderJobs(){
+  const grid=document.getElementById("jobGrid");
+
+  const groups=new Map();
+
+  currentFiltered.forEach(referral=>{
+    const job=getJob(referral);
+
+    if(!groups.has(job.key)){
+      groups.set(job.key,{
+        ...job,
+        referrals:[]
+      });
     }
 
-
-
-    /* =====================================================
-       CREATE REFERRAL CARD
-    ===================================================== */
-
-    function createReferralRow(
-      referral,
-      isReceived
-    ) {
-
-
-      let actions = "";
-
-
-
-      /* ===================================================
-         ACTION BUTTONS
-      =================================================== */
-
-      if (
-        isReceived &&
-        nextStatuses[referral.status]
-      ) {
-
-
-        actions =
-          nextStatuses[
-            referral.status
-          ]
-
-          .map(
-            function(status) {
-
-
-              return `
-
-                <button
-                  type="button"
-                  class="small"
-                  onclick="updateStatus(
-                    '${referral._id}',
-                    '${status}'
-                  )"
-                >
-
-                  ${status}
-
-                </button>
-
-              `;
-
-
-            }
-          )
-
-          .join(" ");
-
-      }
-
-
-
-      /* ===================================================
-         REFERRAL INFORMATION
-      =================================================== */
-
-      const workerName =
-        referral.workerName ||
-        "Worker";
-
-
-      const workerMobile =
-        referral.workerMobile ||
-        "-";
-
-
-      const qualification =
-        referral.qualification ||
-        "-";
-
-
-      const experience =
-        referral.experience ??
-        0;
-
-
-      const jobTitle =
-        referral.jobId?.jobTitle ||
-        "-";
-
-
-      const companyName =
-        referral.jobId?.companyName ||
-        "-";
-
-
-      let contractorName = "";
-
-
-
-      if (isReceived) {
-
-
-        contractorName =
-          referral.referredBy?.contractorName ||
-          "-";
-
-
-      }
-
-
-      else {
-
-
-        contractorName =
-          referral.referredTo?.contractorName ||
-          "-";
-
-
-      }
-
-
-
-      /* ===================================================
-         RETURN REFERRAL CARD
-      =================================================== */
-
-      return `
-
-        <div class="referral-card">
-
-
-          <h3>
-
-            ${escapeHTML(workerName)}
-
-
-            <span class="badge">
-
-              ${escapeHTML(
-                referral.status || "New"
-              )}
-
-            </span>
-
-          </h3>
-
-
-          <p>
-
-            <strong>
-              Mobile:
-            </strong>
-
-            ${escapeHTML(workerMobile)}
-
-          </p>
-
-
-          <p>
-
-            <strong>
-              Qualification:
-            </strong>
-
-            ${escapeHTML(qualification)}
-
-          </p>
-
-
-          <p>
-
-            <strong>
-              Experience:
-            </strong>
-
-            ${escapeHTML(experience)}
-
-            years
-
-          </p>
-
-
-          <p>
-
-            <strong>
-              Job:
-            </strong>
-
-            ${escapeHTML(jobTitle)}
-
-          </p>
-
-
-          <p>
-
-            <strong>
-              Company:
-            </strong>
-
-            ${escapeHTML(companyName)}
-
-          </p>
-
-
-          <p>
-
-            <strong>
-              ${
-                isReceived
-                  ? "From:"
-                  : "To:"
-              }
-            </strong>
-
-            ${escapeHTML(contractorName)}
-
-          </p>
-
-
-          ${
-            actions
-
-              ? `
-
-                <div class="actions">
-
-                  ${actions}
-
-                </div>
-
-              `
-
-              : ""
-
-          }
-
-
+    groups.get(job.key).referrals.push(referral);
+  });
+
+  if(groups.size===0){
+    grid.innerHTML='<div class="empty">📭 No job referrals found for the selected filters.</div>';
+    return;
+  }
+
+  grid.innerHTML=[...groups.entries()].map(([key,group])=>{
+    const list=group.referrals;
+
+    const count=status=>list.filter(x=>(x.status||"New")===status).length;
+
+    return `
+      <div class="job-card" onclick="openJob('${escapeHTML(key)}')">
+        <h3>💼 ${escapeHTML(group.title)}</h3>
+        <div class="job-company">
+          🏢 ${escapeHTML(group.company)}
+          &nbsp; | &nbsp; 📍 ${escapeHTML(group.location)}
         </div>
 
-      `;
-
-    }
-
-
-
-    /* =====================================================
-       LOAD REFERRALS
-    ===================================================== */
-
-    async function loadReferrals() {
-
-
-      const receivedElement =
-        document.getElementById(
-          "received"
-        );
-
-
-      const sentElement =
-        document.getElementById(
-          "sent"
-        );
-
-
-      try {
-
-
-        /* =================================================
-           API REQUESTS
-        ================================================= */
-
-        const [
-
-          receivedResponse,
-
-          sentResponse
-
-        ] = await Promise.all([
-
-
-          api(
-            "/referrals/received"
-          ),
-
-
-          api(
-            "/referrals/sent"
-          )
-
-
-        ]);
-
-
-
-        /* =================================================
-           SAFE ARRAYS
-        ================================================= */
-
-        const received =
-          Array.isArray(
-            receivedResponse?.referrals
-          )
-
-            ? receivedResponse.referrals
-
-            : [];
-
-
-        const sent =
-          Array.isArray(
-            sentResponse?.referrals
-          )
-
-            ? sentResponse.referrals
-
-            : [];
-
-
-
-        /* =================================================
-           RECEIVED REFERRALS
-        ================================================= */
-
-        if (received.length > 0) {
-
-
-          receivedElement.innerHTML =
-            received
-
-              .map(
-                function(referral) {
-
-                  return createReferralRow(
-                    referral,
-                    true
-                  );
-
-                }
-              )
-
-              .join("");
-
-
-        }
-
-
-        else {
-
-
-          receivedElement.innerHTML = `
-
-            <p class="muted">
-
-              No received referrals.
-
-            </p>
-
-          `;
-
-        }
-
-
-
-        /* =================================================
-           SENT REFERRALS
-        ================================================= */
-
-        if (sent.length > 0) {
-
-
-          sentElement.innerHTML =
-            sent
-
-              .map(
-                function(referral) {
-
-                  return createReferralRow(
-                    referral,
-                    false
-                  );
-
-                }
-              )
-
-              .join("");
-
-
-        }
-
-
-        else {
-
-
-          sentElement.innerHTML = `
-
-            <p class="muted">
-
-              No sent referrals.
-
-            </p>
-
-          `;
-
-        }
-
-
+        <div class="job-counts">
+          <div class="job-count">
+            <strong>${list.length}</strong>
+            <span>Total</span>
+          </div>
+          <div class="job-count">
+            <strong>${count("New")}</strong>
+            <span>New</span>
+          </div>
+          <div class="job-count">
+            <strong>${count("Accepted")}</strong>
+            <span>Accepted</span>
+          </div>
+          <div class="job-count">
+            <strong>${count("Joined")}</strong>
+            <span>Joined</span>
+          </div>
+        </div>
+
+        <div class="job-footer">
+          <span>Rejected: ${count("Rejected")}</span>
+          <strong style="color:#2563eb">View Workers →</strong>
+        </div>
+      </div>
+    `;
+  }).join("");
+}
+
+function openJob(key){
+  selectedJobKey=key;
+
+  const referral=currentFiltered.find(x=>getJob(x).key===key);
+  if(!referral) return;
+
+  const job=getJob(referral);
+
+  selectedJobTitle=job.title;
+  selectedJobCompany=job.company;
+
+  document.getElementById("selectedJobTitle").textContent="💼 "+job.title;
+  document.getElementById("selectedJobCompany").textContent=
+    "🏢 "+job.company+" | 📍 "+job.location;
+
+  document.getElementById("jobListSection").classList.remove("active");
+  document.getElementById("jobDetailsSection").classList.add("active");
+
+  renderJobDetails();
+}
+
+function renderJobDetails(){
+  const list=currentFiltered.filter(x=>getJob(x).key===selectedJobKey);
+  const container=document.getElementById("referralList");
+
+  document.getElementById("detailCount").textContent=
+    list.length+" workers in this job";
+
+  if(!list.length){
+    container.innerHTML='<div class="empty">No referrals found for this job.</div>';
+    return;
+  }
+
+  container.innerHTML=list.map(createReferralCard).join("");
+}
+
+function createReferralCard(referral){
+  const status=referral.status||"New";
+  const statusClass="badge-"+status.toLowerCase();
+
+  const workerName=referral.workerName||"Worker";
+  const workerMobile=referral.workerMobile||"-";
+  const qualification=referral.qualification||"-";
+  const experience=referral.experience??0;
+
+  const contractor=currentTab==="received"
+    ? referral.referredBy?.contractorName||"-"
+    : referral.referredTo?.contractorName||"-";
+
+  const direction=currentTab==="received"?"From":"To";
+
+  const actions=nextStatuses[status]
+    ? nextStatuses[status].map(next=>`
+      <button
+        class="${next==="Rejected"?"btn-danger":"btn-orange"}"
+        onclick="updateStatus('${escapeHTML(referral._id)}','${next}')">
+        ${next}
+      </button>
+    `).join("")
+    : "";
+
+  return `
+    <div class="referral-card">
+      <h3>
+        👤 ${escapeHTML(workerName)}
+        <span class="badge ${statusClass}">${escapeHTML(status)}</span>
+      </h3>
+
+      <p><strong>📱 Mobile:</strong> ${escapeHTML(workerMobile)}</p>
+      <p><strong>🎓 Qualification:</strong> ${escapeHTML(qualification)}</p>
+      <p><strong>⏳ Experience:</strong> ${escapeHTML(experience)} years</p>
+      <p><strong>🏢 ${direction}:</strong> ${escapeHTML(contractor)}</p>
+      <p><strong>📅 Referral Date:</strong> ${escapeHTML(dateText(referral))}</p>
+
+      ${actions?`<div class="actions">${actions}</div>`:""}
+    </div>
+  `;
+}
+
+async function loadReferrals(){
+  const grid=document.getElementById("jobGrid");
+  grid.innerHTML='<div class="empty">Loading referrals...</div>';
+
+  try{
+    const [receivedResponse,sentResponse]=await Promise.all([
+      api("/referrals/received"),
+      api("/referrals/sent")
+    ]);
+
+    const received=Array.isArray(receivedResponse?.referrals)
+      ?receivedResponse.referrals:[];
+    const sent=Array.isArray(sentResponse?.referrals)
+      ?sentResponse.referrals:[];
+
+    allReferrals=[
+      ...received.map(x=>({...x,direction:"received"})),
+      ...sent.map(x=>({...x,direction:"sent"}))
+    ];
+
+    applyFilters();
+
+  }catch(error){
+    console.error("Referral loading error:",error);
+    grid.innerHTML='<div class="empty">Unable to load referrals. Please refresh the page.</div>';
+    alert(error.message||"Unable to load referrals");
+  }
+}
+
+async function updateStatus(referralId,status){
+  if(!confirm("Are you sure you want to change status to "+status+"?")){
+    return;
+  }
+
+  try{
+    await api(
+      "/referrals/"+encodeURIComponent(referralId)+"/status",
+      {
+        method:"PATCH",
+        body:JSON.stringify({status})
       }
-
-
-      catch (error) {
-
-
-        console.error(
-          "Referrals Error:",
-          error
-        );
-
-
-        receivedElement.innerHTML = `
-
-          <p>
-
-            Unable to load received referrals.
-
-          </p>
-
-        `;
-
-
-        sentElement.innerHTML = `
-
-          <p>
-
-            Unable to load sent referrals.
-
-          </p>
-
-        `;
-
-
-        alert(
-
-          error.message ||
-
-          "Unable to load referrals"
-
-        );
-
-      }
-
-    }
-
-
-
-    /* =====================================================
-       UPDATE REFERRAL STATUS
-    ===================================================== */
-
-    async function updateStatus(
-      referralId,
-      status
-    ) {
-
-
-      /* ===================================================
-         CONFIRMATION
-      =================================================== */
-
-      const confirmed =
-        confirm(
-          "Change status to " +
-          status +
-          "?"
-        );
-
-
-      if (!confirmed) {
-
-        return;
-
-      }
-
-
-
-      try {
-
-
-        /* =================================================
-           UPDATE STATUS
-        ================================================= */
-
-        await api(
-
-          "/referrals/" +
-          referralId +
-          "/status",
-
-          {
-
-            method: "PATCH",
-
-            body:
-              JSON.stringify({
-
-                status: status
-
-              })
-
-          }
-
-        );
-
-
-
-        /* =================================================
-           RELOAD REFERRALS
-        ================================================= */
-
-        await loadReferrals();
-
-
-      }
-
-
-      catch (error) {
-
-
-        console.error(
-          "Update Referral Status Error:",
-          error
-        );
-
-
-        alert(
-
-          error.message ||
-
-          "Unable to update referral status"
-
-        );
-
-      }
-
-    }
-
-
-
-    /* =====================================================
-       INITIAL LOAD
-    ===================================================== */
-
-    loadReferrals();
-
-  </script>
-
+    );
+
+    alert("Referral status updated successfully.");
+    await loadReferrals();
+
+  }catch(error){
+    console.error("Status update error:",error);
+    alert(error.message||"Unable to update referral status");
+  }
+}
+
+function csvCell(value){
+  let text=String(value??"");
+
+  // Prevent spreadsheet formula injection
+  if(/^[=+\-@]/.test(text)) text="'"+text;
+
+  return '"'+text.replace(/"/g,'""')+'"';
+}
+
+function exportExcel(){
+  const rows=currentFiltered;
+
+  if(!rows.length){
+    alert("No referrals available to export.");
+    return;
+  }
+
+  const headings=[
+    "Worker Name",
+    "Mobile",
+    "Qualification",
+    "Experience",
+    "Job Title",
+    "Company",
+    "Job Location",
+    "Referral Direction",
+    "Contractor",
+    "Status",
+    "Referral Date"
+  ];
+
+  const data=rows.map(referral=>{
+    const job=getJob(referral);
+
+    const contractor=currentTab==="received"
+      ?referral.referredBy?.contractorName||"-"
+      :referral.referredTo?.contractorName||"-";
+
+    return [
+      referral.workerName||"Worker",
+      referral.workerMobile||"-",
+      referral.qualification||"-",
+      referral.experience??0,
+      job.title,
+      job.company,
+      job.location,
+      currentTab==="received"?"Received":"Sent",
+      contractor,
+      referral.status||"New",
+      dateText(referral)
+    ];
+  });
+
+  const csv="\uFEFF"+
+    [headings,...data].map(row=>row.map(csvCell).join(",")).join("\r\n");
+
+  const blob=new Blob([csv],{type:"text/csv;charset=utf-8;"});
+  const url=URL.createObjectURL(blob);
+
+  const link=document.createElement("a");
+  link.href=url;
+
+  const date=new Date().toISOString().slice(0,10);
+  const jobPart=selectedJobKey!==null
+    ?selectedJobTitle.replace(/[^a-z0-9]/gi,"_")
+    :"All_Jobs";
+
+  link.download="Referrals_"+currentTab+"_"+jobPart+"_"+date+".csv";
+
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+
+  URL.revokeObjectURL(url);
+}
+
+loadReferrals();
+</script>
 
 </body>
-
 </html>
