@@ -628,6 +628,11 @@ function getReceiverId(referral) {
 async function createRecordForReferral(
   referral
 ) {
+  // Jan Seva Kendra payouts are maintained in a separate commission ledger.
+  if (referral && referral.source === "JanSevaKendra") {
+    return { created: false, existing: false, repaired: false, skipped: "JanSevaKendra" };
+  }
+
   const joiningDate =
     referral.joinedAt ||
     referral.updatedAt ||

@@ -8,6 +8,7 @@ const Referral = require("../models/Referral");
 const Subscription = require("../models/Subscription");
 const PublicWorkerRequest =
   require("../models/PublicWorkerRequest");
+const JanSevaKendra = require("../models/JanSevaKendra");
 
 const notificationRoutes =
   require("./notificationRoutes");
@@ -34,6 +35,10 @@ router.get(
           .populate(
             "contractorId",
             "contractorName mobile"
+          )
+          .populate(
+            "janSevaKendraId",
+            "ownerName centerName referralCode"
           )
 
           .sort({
@@ -169,60 +174,41 @@ router.patch(
 
 
       /* =========================================
-         CREATE EXISTING REFERRAL
+         REUSE THE REFERRAL CREATED WITH APPLICATION.
+         Older records without referralId are repaired here.
       ========================================= */
 
-      const referral =
-        await Referral.create({
+      let referral = request.referralId
+        ? await Referral.findById(request.referralId)
+        : null;
 
-          workerName:
-            request.workerName,
-
-          workerMobile:
-            request.workerMobile,
-
-          qualification:
-            request.qualification,
-
-          trade:
-            request.trade,
-
-          experience:
-            request.experience,
-
-          skills:
-            request.skills,
-
-          preferredJob:
-            request.preferredJob,
-
-          preferredLocation:
-            request.preferredLocation,
-
-          jobId:
-            request.jobId,
-
-          /*
-           * Public worker ka referring contractor
-           * nahi hai.
-           */
-          referredBy:
-            null,
-
-          referredTo:
-            request.contractorId,
-
-          status:
-            "New",
-
-          source:
-            "Public",
-
-          publicRequestId:
-            request._id
-
+      if (!referral) {
+        referral = await Referral.create({
+          workerName: request.workerName,
+          workerMobile: request.workerMobile,
+          qualification: request.qualification,
+          trade: request.trade,
+          experience: request.experience,
+          skills: request.skills,
+          preferredJob: request.preferredJob,
+          preferredLocation: request.preferredLocation,
+          jobId: request.jobId,
+          referredBy: null,
+          referredTo: request.contractorId,
+          status: "New",
+          source: request.source === "JanSevaKendra" ? "JanSevaKendra" : "Public",
+          publicRequestId: request._id,
+          janSevaKendraId: request.janSevaKendraId || null,
+          referralCode: request.referralCode || ""
         });
-
+      } else {
+        // Keep the existing referral source and partner attribution intact.
+        referral.publicRequestId = request._id;
+        referral.janSevaKendraId = request.janSevaKendraId || referral.janSevaKendraId || null;
+        referral.referralCode = request.referralCode || referral.referralCode || "";
+        if (request.source === "JanSevaKendra") referral.source = "JanSevaKendra";
+        await referral.save();
+      }
 
       /* =========================================
          LINK REFERRAL
@@ -290,7 +276,9 @@ router.patch(
             String(request.jobId),
 
           source:
-            "Public"
+            request.source || "Public",
+          referralCode:
+            request.referralCode || ""
 
         }
 
@@ -1420,6 +1408,10 @@ router.get(
           .populate(
             "referredTo",
             "contractorName"
+          )
+          .populate(
+            "janSevaKendraId",
+            "ownerName centerName referralCode"
           )
           .sort({
             createdAt: -1

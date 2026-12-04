@@ -1,6 +1,8 @@
 const router = require("express").Router();
 
 const crypto = require("crypto");
+const jwt = require("jsonwebtoken");
+const JanSevaKendra = require("../models/JanSevaKendra");
 
 const PublicWorkerRequest =
   require("../models/PublicWorkerRequest");
@@ -2351,6 +2353,39 @@ router.post("/apply", async (req, res) => {
     }
 
     /* =====================================================
+       OPTIONAL JAN SEVA KENDRA REFERRAL VALIDATION
+       Normal public applications remain unchanged.
+    ===================================================== */
+
+    let janSevaCenter = null;
+    const referralCode = String(b.referralCode || "").trim().toUpperCase();
+
+    if (referralCode) {
+      const authHeader = req.headers.authorization || "";
+      const partnerToken = authHeader.startsWith("Bearer ") ? authHeader.slice(7) : "";
+      if (!partnerToken) {
+        return res.status(401).json({
+          success: false,
+          message: "Jan Seva Kendra partner login required to use a Referral ID"
+        });
+      }
+
+      try {
+        const decoded = jwt.verify(partnerToken, process.env.JWT_SECRET);
+        if (decoded.role !== "janseva" || !decoded.janSevaKendraId) {
+          return res.status(403).json({ success: false, message: "Invalid partner session" });
+        }
+        janSevaCenter = await JanSevaKendra.findById(decoded.janSevaKendraId);
+        if (!janSevaCenter || !janSevaCenter.isActive ||
+            janSevaCenter.referralCode !== referralCode) {
+          return res.status(403).json({ success: false, message: "Referral ID does not belong to this active center" });
+        }
+      } catch (authError) {
+        return res.status(401).json({ success: false, message: "Invalid or expired partner login" });
+      }
+    }
+
+    /* =====================================================
        PREPARE APPLICATION DATA
     ===================================================== */
 
@@ -2391,6 +2426,9 @@ router.post("/apply", async (req, res) => {
       preferredLocation: String(b.preferredLocation || "").trim(),
       jobId: job._id,
       contractorId: job.contractorId,
+      source: janSevaCenter ? "JanSevaKendra" : "Public",
+      janSevaKendraId: janSevaCenter ? janSevaCenter._id : null,
+      referralCode: janSevaCenter ? janSevaCenter.referralCode : "",
       trackingToken,
       status: "Pending",
       adminStatus: "Pending",
@@ -2438,9 +2476,11 @@ router.post("/apply", async (req, res) => {
       // Receiving contractor who owns the job.
       referredTo: job.contractorId,
 
-      source: "Public",
+      source: janSevaCenter ? "JanSevaKendra" : "Public",
 
       publicRequestId: request._id,
+      janSevaKendraId: janSevaCenter ? janSevaCenter._id : null,
+      referralCode: janSevaCenter ? janSevaCenter.referralCode : "",
 
       status: "New"
     });
