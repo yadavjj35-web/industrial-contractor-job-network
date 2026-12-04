@@ -1,814 +1,756 @@
-<!doctype html>
+
+<!DOCTYPE html>
 <html lang="en">
-
 <head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Admin Jobs Management</title>
+<link rel="stylesheet" href="style.css">
 
-  <meta charset="utf-8">
-
-  <meta
-    name="viewport"
-    content="width=device-width,initial-scale=1"
-  >
-
-  <title>Admin Jobs</title>
-
-  <link
-    rel="stylesheet"
-    href="style.css"
-  >
-
-  <style>
-
-    /* =====================================================
-       PAGE
-    ===================================================== */
-
-    .jobs-header{
-      display:flex;
-      justify-content:space-between;
-      align-items:center;
-      gap:15px;
-      margin-bottom:25px;
-      flex-wrap:wrap;
-    }
-
-    .jobs-header h1{
-      margin:0;
-    }
-
-    .refresh-btn{
-      border:0;
-      padding:10px 16px;
-      border-radius:8px;
-      cursor:pointer;
-      font-weight:600;
-      background:#2563eb;
-      color:#fff;
-    }
-
-    .refresh-btn:hover{
-      opacity:.9;
-    }
-
-
-    /* =====================================================
-       JOB CARD
-    ===================================================== */
-
-    .job-card{
-      position:relative;
-      margin-bottom:18px;
-      padding:20px;
-      border-radius:14px;
-      background:#fff;
-      box-shadow:0 4px 18px rgba(0,0,0,.08);
-    }
-
-    .job-title-row{
-      display:flex;
-      align-items:center;
-      justify-content:space-between;
-      gap:12px;
-      flex-wrap:wrap;
-      margin-bottom:10px;
-    }
-
-    .job-title-row h3{
-      margin:0;
-      font-size:20px;
-    }
-
-    .job-company{
-      font-size:15px;
-      font-weight:600;
-      margin:6px 0;
-    }
-
-    .job-contractor{
-      color:#555;
-      margin:5px 0;
-    }
-
-    .job-location{
-      color:#666;
-      margin:5px 0 15px;
-    }
-
-
-    /* =====================================================
-       STATUS
-    ===================================================== */
-
-    .badge{
-      display:inline-block;
-      padding:5px 10px;
-      border-radius:20px;
-      font-size:12px;
-      font-weight:700;
-      background:#e5e7eb;
-      color:#333;
-    }
-
-    .badge-active{
-      background:#dcfce7;
-      color:#166534;
-    }
-
-    .badge-partial{
-      background:#fef3c7;
-      color:#92400e;
-    }
-
-    .badge-closed{
-      background:#fee2e2;
-      color:#991b1b;
-    }
-
-
-    /* =====================================================
-       JOB STATS
-    ===================================================== */
-
-    .job-stats{
-      display:grid;
-      grid-template-columns:repeat(2,1fr);
-      gap:10px;
-      margin:15px 0;
-    }
-
-    .stat-box{
-      padding:12px;
-      border-radius:10px;
-      background:#f7f8fa;
-      border:1px solid #eee;
-    }
-
-    .stat-label{
-      display:block;
-      font-size:12px;
-      color:#777;
-      margin-bottom:4px;
-    }
-
-    .stat-value{
-      font-size:17px;
-      font-weight:700;
-    }
-
-
-    /* =====================================================
-       ACTIONS
-    ===================================================== */
-
-    .job-actions{
-      display:flex;
-      gap:10px;
-      flex-wrap:wrap;
-      margin-top:15px;
-    }
-
-    .job-actions button{
-      border:0;
-      padding:10px 16px;
-      border-radius:8px;
-      cursor:pointer;
-      font-weight:600;
-    }
-
-    .red{
-      background:#dc2626;
-      color:#fff;
-    }
-
-    .green{
-      background:#16a34a;
-      color:#fff;
-    }
-
-    .small{
-      font-size:14px;
-    }
-
-    .job-actions button:hover{
-      opacity:.9;
-    }
-
-
-    /* =====================================================
-       CLOSED CARD
-    ===================================================== */
-
-    .job-card.closed{
-      opacity:.88;
-    }
-
-
-    /* =====================================================
-       LOADING / EMPTY / ERROR
-    ===================================================== */
-
-    .loading{
-      text-align:center;
-      padding:40px 20px;
-      color:#666;
-    }
-
-    .empty{
-      text-align:center;
-      padding:40px 20px;
-      background:#fff;
-      border-radius:14px;
-      color:#666;
-    }
-
-    .error-box{
-      padding:15px;
-      border-radius:10px;
-      background:#fee2e2;
-      color:#991b1b;
-      margin-bottom:20px;
-    }
-
-
-    /* =====================================================
-       MOBILE
-    ===================================================== */
-
-    @media(max-width:600px){
-
-      .job-card{
-        padding:16px;
-      }
-
-      .job-title-row h3{
-        font-size:18px;
-      }
-
-      .job-stats{
-        grid-template-columns:1fr;
-      }
-
-      .job-actions{
-        flex-direction:column;
-      }
-
-      .job-actions button{
-        width:100%;
-      }
-
-    }
-
-  </style>
-
+<style>
+:root{
+  --primary:#4f46e5;
+  --dark:#111827;
+  --muted:#64748b;
+  --bg:#f1f5f9;
+  --green:#059669;
+  --red:#dc2626;
+  --orange:#d97706;
+}
+*{box-sizing:border-box}
+body{
+  margin:0;
+  background:var(--bg);
+  color:#172033;
+  font-family:Arial,Helvetica,sans-serif;
+}
+.container{
+  max-width:1450px;
+  margin:auto;
+  padding:24px;
+}
+.topbar{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  flex-wrap:wrap;
+  gap:15px;
+  margin-bottom:24px;
+}
+.heading h1{
+  margin:0;
+  font-size:29px;
+  color:#111827;
+}
+.heading p{color:var(--muted);margin:7px 0 0}
+.btn{
+  border:0;
+  padding:11px 16px;
+  border-radius:9px;
+  font-weight:700;
+  cursor:pointer;
+  color:white;
+  transition:.2s;
+}
+.btn:hover{opacity:.88;transform:translateY(-1px)}
+.primary{background:var(--primary)}
+.success{background:var(--green)}
+.danger{background:var(--red)}
+.warning{background:var(--orange)}
+.gray{background:#475569}
+.small{padding:9px 12px;font-size:13px}
+.stats{
+  display:grid;
+  grid-template-columns:repeat(4,1fr);
+  gap:15px;
+  margin-bottom:22px;
+}
+.stat{
+  padding:20px;
+  border-radius:15px;
+  color:white;
+  box-shadow:0 5px 15px #0001;
+}
+.stat:nth-child(1){background:linear-gradient(135deg,#4f46e5,#818cf8)}
+.stat:nth-child(2){background:linear-gradient(135deg,#059669,#34d399)}
+.stat:nth-child(3){background:linear-gradient(135deg,#d97706,#fbbf24)}
+.stat:nth-child(4){background:linear-gradient(135deg,#dc2626,#fb7185)}
+.stat span{font-size:13px;opacity:.9}
+.stat strong{display:block;font-size:30px;margin-top:8px}
+.toolbar{
+  display:flex;
+  gap:12px;
+  flex-wrap:wrap;
+  background:white;
+  padding:16px;
+  border-radius:14px;
+  margin-bottom:20px;
+  box-shadow:0 3px 12px #00000008;
+}
+.toolbar input,.toolbar select{
+  flex:1;
+  min-width:180px;
+  padding:12px;
+  border:1px solid #dbe1ea;
+  border-radius:9px;
+  outline:none;
+  background:white;
+  font-size:14px;
+}
+.toolbar input:focus,.toolbar select:focus{
+  border-color:var(--primary);
+}
+.job-list{
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:18px;
+}
+.job-card{
+  background:white;
+  border-radius:16px;
+  padding:20px;
+  box-shadow:0 4px 16px #0000000b;
+  border:1px solid #e9edf4;
+  transition:.2s;
+}
+.job-card:hover{
+  transform:translateY(-2px);
+  box-shadow:0 8px 24px #00000012;
+}
+.job-card.closed{
+  border-left:5px solid #ef4444;
+}
+.job-card.open{
+  border-left:5px solid #10b981;
+}
+.card-head{
+  display:flex;
+  justify-content:space-between;
+  gap:12px;
+  align-items:flex-start;
+  margin-bottom:14px;
+}
+.card-head h3{
+  margin:0;
+  font-size:19px;
+  line-height:1.4;
+  overflow-wrap:anywhere;
+}
+.company{
+  font-size:15px;
+  font-weight:700;
+  color:#334155;
+  margin:9px 0;
+}
+.info{
+  color:#64748b;
+  font-size:14px;
+  line-height:1.7;
+  margin:6px 0;
+  overflow-wrap:anywhere;
+}
+.badge{
+  display:inline-block;
+  padding:6px 11px;
+  border-radius:30px;
+  font-size:11px;
+  font-weight:800;
+  white-space:nowrap;
+}
+.active{background:#dcfce7;color:#166534}
+.partial{background:#fef3c7;color:#92400e}
+.closed-badge{background:#fee2e2;color:#991b1b}
+.stats-row{
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:9px;
+  margin:17px 0;
+}
+.mini-stat{
+  background:#f8fafc;
+  border:1px solid #e5eaf1;
+  padding:12px 8px;
+  text-align:center;
+  border-radius:10px;
+}
+.mini-stat span{
+  display:block;
+  font-size:11px;
+  color:#64748b;
+  margin-bottom:6px;
+}
+.mini-stat strong{font-size:19px;color:#1e293b}
+.progress{
+  height:7px;
+  background:#e2e8f0;
+  border-radius:10px;
+  overflow:hidden;
+  margin-top:10px;
+}
+.progress div{
+  height:100%;
+  background:linear-gradient(90deg,#4f46e5,#10b981);
+}
+.actions{
+  display:flex;
+  flex-wrap:wrap;
+  gap:8px;
+  border-top:1px solid #edf0f4;
+  padding-top:15px;
+  margin-top:15px;
+}
+.actions button{flex:1;min-width:95px}
+.empty,.loading{
+  background:white;
+  border-radius:14px;
+  padding:45px 20px;
+  text-align:center;
+  color:#64748b;
+  grid-column:1/-1;
+}
+.error{
+  display:none;
+  background:#fee2e2;
+  color:#991b1b;
+  padding:14px;
+  border-radius:10px;
+  margin-bottom:15px;
+}
+.overlay{
+  position:fixed;
+  inset:0;
+  background:#0f172a99;
+  z-index:1000;
+  display:none;
+  justify-content:center;
+  align-items:center;
+  padding:15px;
+}
+.modal{
+  background:white;
+  width:100%;
+  max-width:650px;
+  max-height:92vh;
+  overflow:auto;
+  border-radius:17px;
+  padding:23px;
+  box-shadow:0 20px 60px #0004;
+}
+.modal-head{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  margin-bottom:18px;
+}
+.modal-head h2{margin:0;font-size:22px}
+.close-x{
+  border:0;
+  background:#fee2e2;
+  color:#b91c1c;
+  border-radius:8px;
+  padding:8px 12px;
+  cursor:pointer;
+  font-size:18px;
+}
+.form-grid{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:13px;
+}
+.field{margin-bottom:12px}
+.field.full{grid-column:1/-1}
+.field label{
+  display:block;
+  font-size:13px;
+  font-weight:700;
+  margin-bottom:7px;
+  color:#475569;
+}
+.field input,.field select{
+  width:100%;
+  padding:12px;
+  border:1px solid #cbd5e1;
+  border-radius:9px;
+  font-size:14px;
+  outline:none;
+}
+.field input:focus,.field select:focus{
+  border-color:var(--primary);
+}
+.modal-actions{
+  display:flex;
+  gap:10px;
+  margin-top:15px;
+}
+.modal-actions button{flex:1}
+.notice{
+  background:#eff6ff;
+  color:#1e40af;
+  border-radius:9px;
+  padding:11px;
+  font-size:12px;
+  line-height:1.6;
+  margin:12px 0;
+}
+@media(max-width:900px){
+  .job-list{grid-template-columns:1fr}
+  .stats{grid-template-columns:repeat(2,1fr)}
+}
+@media(max-width:550px){
+  .container{padding:14px}
+  .heading h1{font-size:23px}
+  .stats{gap:9px}
+  .stat{padding:14px}
+  .stat strong{font-size:24px}
+  .form-grid{grid-template-columns:1fr}
+  .field.full{grid-column:auto}
+  .actions{display:grid;grid-template-columns:1fr 1fr}
+  .actions button{width:100%}
+}
+</style>
 </head>
-
 
 <body>
 
-
 <div class="container">
 
-
-  <!-- =====================================================
-       HEADER
-  ====================================================== -->
-
-  <div class="jobs-header">
-
-    <h1>All Jobs</h1>
-
-    <button
-      class="refresh-btn"
-      onclick="load()"
-    >
-      🔄 Refresh
-    </button>
-
-  </div>
-
-
-  <!-- =====================================================
-       ERROR
-  ====================================================== -->
-
-  <div
-    id="errorBox"
-    class="error-box"
-    style="display:none"
-  ></div>
-
-
-  <!-- =====================================================
-       JOB LIST
-  ====================================================== -->
-
-  <div id="list">
-
-    <div class="loading">
-      Loading jobs...
+  <div class="topbar">
+    <div class="heading">
+      <h1>💼 Jobs Management</h1>
+      <p>Manage, edit, close, reopen and delete all jobs</p>
     </div>
-
+    <button class="btn primary" onclick="loadJobs()">🔄 Refresh Jobs</button>
   </div>
 
+  <div class="stats">
+    <div class="stat">
+      <span>📋 Total Jobs</span>
+      <strong id="totalJobs">0</strong>
+    </div>
+    <div class="stat">
+      <span>🟢 Active Jobs</span>
+      <strong id="activeJobs">0</strong>
+    </div>
+    <div class="stat">
+      <span>🟡 Partially Filled</span>
+      <strong id="partialJobs">0</strong>
+    </div>
+    <div class="stat">
+      <span>🔴 Closed Jobs</span>
+      <strong id="closedJobs">0</strong>
+    </div>
+  </div>
+
+  <div id="errorBox" class="error"></div>
+
+  <div class="toolbar">
+    <input id="searchInput" placeholder="🔍 Search job, company or contractor..." oninput="renderJobs()">
+    <select id="statusFilter" onchange="renderJobs()">
+      <option value="all">All Status</option>
+      <option value="Active">Active</option>
+      <option value="Partially Filled">Partially Filled</option>
+      <option value="Closed">Closed</option>
+    </select>
+    <button class="btn gray" onclick="resetFilters()">Reset Filter</button>
+  </div>
+
+  <div id="list" class="job-list">
+    <div class="loading">⏳ Loading jobs...</div>
+  </div>
 
 </div>
 
+<!-- EDIT MODAL -->
+<div class="overlay" id="editOverlay">
+  <div class="modal">
+    <div class="modal-head">
+      <h2>✏️ Edit Job Details</h2>
+      <button class="close-x" onclick="closeModal()">✕</button>
+    </div>
+
+    <form id="editForm" onsubmit="saveJob(event)">
+      <input type="hidden" id="editId">
+
+      <div class="form-grid">
+
+        <div class="field full">
+          <label>Job Title *</label>
+          <input id="editTitle" required maxlength="150">
+        </div>
+
+        <div class="field">
+          <label>Company Name</label>
+          <input id="editCompany">
+        </div>
+
+        <div class="field">
+          <label>Company Location</label>
+          <input id="editLocation">
+        </div>
+
+        <div class="field">
+          <label>Workers Required *</label>
+          <input id="editRequired" type="number" min="1" required>
+        </div>
+
+        <div class="field">
+          <label>Qualification</label>
+          <input id="editQualification">
+        </div>
+
+        <div class="field">
+          <label>Trade</label>
+          <input id="editTrade">
+        </div>
+
+        <div class="field">
+          <label>Gender</label>
+          <select id="editGender">
+            <option value="Any">Any</option>
+            <option value="Male">Male</option>
+            <option value="Female">Female</option>
+            <option value="Other">Other</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label>Minimum Salary</label>
+          <input id="editSalaryMin" type="number" min="0">
+        </div>
+
+        <div class="field">
+          <label>Maximum Salary</label>
+          <input id="editSalaryMax" type="number" min="0">
+        </div>
+
+      </div>
+
+      <div class="notice">
+        ℹ️ Workers Filled की संख्या अपने आप सुरक्षित रहेगी।
+        Workers Required को पहले से Joined Workers से कम नहीं कर सकते।
+      </div>
+
+      <div class="modal-actions">
+        <button type="button" class="btn gray" onclick="closeModal()">Cancel</button>
+        <button type="submit" class="btn primary" id="saveBtn">💾 Save Changes</button>
+      </div>
+    </form>
+  </div>
+</div>
 
 <script src="js/config.js"></script>
 
-
 <script>
-
-
-/* =========================================================
-   ADMIN CHECK
-========================================================= */
-
 requireAdmin();
 
+let allJobs = [];
+let busy = false;
 
-/* =========================================================
-   ESCAPE HTML
-========================================================= */
-
-function escapeHtml(value){
-
-  if(value === null || value === undefined){
-    return "";
-  }
-
-  return String(value)
-    .replace(/&/g,"&amp;")
-    .replace(/</g,"&lt;")
-    .replace(/>/g,"&gt;")
-    .replace(/"/g,"&quot;")
-    .replace(/'/g,"&#039;");
-
+function esc(v){
+  return String(v ?? "").replace(/[&<>"']/g,c=>({
+    "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"
+  }[c]));
 }
 
-
-/* =========================================================
-   STATUS BADGE
-========================================================= */
-
-function getStatusBadge(status){
-
-  const value =
-    String(status || "")
-      .toLowerCase();
-
-  let cls = "";
-
-  if(value === "active"){
-    cls = "badge-active";
-  }
-
-  else if(
-    value === "partially filled" ||
-    value === "partial"
-  ){
-    cls = "badge-partial";
-  }
-
-  else if(value === "closed"){
-    cls = "badge-closed";
-  }
-
-  return `
-    <span class="badge ${cls}">
-      ${escapeHtml(status || "Unknown")}
-    </span>
-  `;
-
+function money(v){
+  return "₹" + Number(v || 0).toLocaleString("en-IN");
 }
 
+function showError(message){
+  const box = document.getElementById("errorBox");
+  box.textContent = message;
+  box.style.display = "block";
+}
 
-/* =========================================================
-   LOAD JOBS
-========================================================= */
+function hideError(){
+  document.getElementById("errorBox").style.display = "none";
+}
 
-async function load(){
+function statusBadge(status){
+  if(status === "Closed"){
+    return '<span class="badge closed-badge">🔴 Closed</span>';
+  }
+  if(status === "Partially Filled"){
+    return '<span class="badge partial">🟡 Partially Filled</span>';
+  }
+  return '<span class="badge active">🟢 Active</span>';
+}
 
-  const list =
-    document.getElementById("list");
-
-  const errorBox =
-    document.getElementById("errorBox");
-
-
-  list.innerHTML = `
-    <div class="loading">
-      ⏳ Loading jobs...
-    </div>
-  `;
-
-  errorBox.style.display = "none";
-
+async function loadJobs(){
+  const list = document.getElementById("list");
+  list.innerHTML = '<div class="loading">⏳ Loading jobs...</div>';
+  hideError();
 
   try{
+    const response = await api("/admin/jobs",{},true);
 
-    const r =
-      await api(
-        "/admin/jobs",
-        {},
-        true
-      );
-
-
-    if(
-      !r ||
-      !r.success
-    ){
-
-      throw new Error(
-        r?.message ||
-        "Unable to load jobs"
-      );
-
+    if(!response || !response.success){
+      throw new Error(response?.message || "Unable to load jobs");
     }
 
-
-    const jobs =
-      Array.isArray(r.jobs)
-        ? r.jobs
-        : [];
-
-
-    /* =====================================================
-       NO JOBS
-    ===================================================== */
-
-    if(jobs.length === 0){
-
-      list.innerHTML = `
-        <div class="empty">
-
-          <h3>📭 No Jobs Found</h3>
-
-          <p>
-            Abhi admin panel mein koi job available nahi hai.
-          </p>
-
-        </div>
-      `;
-
-      return;
-
-    }
-
-
-    /* =====================================================
-       RENDER JOBS
-    ===================================================== */
-
-    list.innerHTML =
-      jobs.map(
-        j => {
-
-          const contractor =
-            j.contractorId?.contractorName ||
-            "Unknown Contractor";
-
-
-          const location =
-            j.companyLocation ||
-            j.location ||
-            "Location not specified";
-
-
-          const required =
-            j.workersRequired ??
-            0;
-
-
-          const filled =
-            j.workersFilled ??
-            0;
-
-
-          const status =
-            j.status ||
-            "Unknown";
-
-
-          const isClosed =
-            status === "Closed";
-
-
-          return `
-
-            <div
-              class="job-card ${isClosed ? "closed" : ""}"
-            >
-
-
-              <!-- JOB TITLE -->
-
-              <div class="job-title-row">
-
-                <h3>
-                  ${escapeHtml(j.jobTitle || "Untitled Job")}
-                </h3>
-
-                ${getStatusBadge(status)}
-
-              </div>
-
-
-              <!-- COMPANY -->
-
-              <p class="job-company">
-
-                🏢
-                ${escapeHtml(
-                  j.companyName ||
-                  "Company not specified"
-                )}
-
-              </p>
-
-
-              <!-- CONTRACTOR -->
-
-              <p class="job-contractor">
-
-                👷
-                <strong>Contractor:</strong>
-
-                ${escapeHtml(contractor)}
-
-              </p>
-
-
-              <!-- LOCATION -->
-
-              <p class="job-location">
-
-                📍
-                ${escapeHtml(location)}
-
-              </p>
-
-
-              <!-- STATS -->
-
-              <div class="job-stats">
-
-
-                <div class="stat-box">
-
-                  <span class="stat-label">
-                    Workers Required
-                  </span>
-
-                  <span class="stat-value">
-                    ${escapeHtml(required)}
-                  </span>
-
-                </div>
-
-
-                <div class="stat-box">
-
-                  <span class="stat-label">
-                    Workers Filled
-                  </span>
-
-                  <span class="stat-value">
-                    ${escapeHtml(filled)}
-                  </span>
-
-                </div>
-
-
-              </div>
-
-
-              <!-- ACTIONS -->
-
-              <div class="job-actions">
-
-
-                ${
-                  isClosed
-
-                  ?
-
-                  `
-                    <button
-                      class="green small"
-                      onclick="reopenJob('${j._id}')"
-                    >
-                      🔓 Reopen Job
-                    </button>
-                  `
-
-                  :
-
-                  `
-                    <button
-                      class="red small"
-                      onclick="closeJob('${j._id}')"
-                    >
-                      🔒 Close Job
-                    </button>
-                  `
-
-                }
-
-
-              </div>
-
-
-            </div>
-
-          `;
-
-        }
-
-      ).join("");
-
-
+    allJobs = Array.isArray(response.jobs) ? response.jobs : [];
+
+    updateStats();
+    renderJobs();
+
+  }catch(error){
+    console.error("LOAD JOBS ERROR:",error);
+    showError(error.message || "Unable to load jobs");
+    list.innerHTML = '<div class="empty">Unable to load jobs.</div>';
   }
-
-  catch(error){
-
-    console.error(
-      "ADMIN JOB LOAD ERROR:",
-      error
-    );
-
-
-    errorBox.innerText =
-      error.message ||
-      "Unable to load jobs";
-
-
-    errorBox.style.display =
-      "block";
-
-
-    list.innerHTML = "";
-
-  }
-
 }
 
+function updateStats(){
+  document.getElementById("totalJobs").textContent = allJobs.length;
+  document.getElementById("activeJobs").textContent =
+    allJobs.filter(j=>j.status==="Active").length;
+  document.getElementById("partialJobs").textContent =
+    allJobs.filter(j=>j.status==="Partially Filled").length;
+  document.getElementById("closedJobs").textContent =
+    allJobs.filter(j=>j.status==="Closed").length;
+}
 
-/* =========================================================
-   CLOSE JOB
-========================================================= */
+function renderJobs(){
+  const list = document.getElementById("list");
+  const search = document.getElementById("searchInput").value.toLowerCase().trim();
+  const filter = document.getElementById("statusFilter").value;
+
+  const filtered = allJobs.filter(j=>{
+    const contractor = j.contractorId?.contractorName || "";
+    const searchable = [
+      j.jobTitle,j.companyName,j.companyLocation,
+      contractor,j.trade,j.qualification
+    ].join(" ").toLowerCase();
+
+    return searchable.includes(search) &&
+      (filter==="all" || j.status===filter);
+  });
+
+  if(!filtered.length){
+    list.innerHTML = '<div class="empty"><h3>📭 No Jobs Found</h3><p>Try another search or filter.</p></div>';
+    return;
+  }
+
+  list.innerHTML = filtered.map(j=>{
+    const required = Number(j.workersRequired || 0);
+    const filled = Number(j.workersFilled || 0);
+    const remaining = required > 0 ? Math.max(0,required-filled) : "Not Set";
+    const progress = required > 0 ? Math.min(100,(filled/required)*100) : 0;
+    const closed = j.status==="Closed";
+    const contractor = j.contractorId?.contractorName || "Unknown Contractor";
+
+    return `
+      <div class="job-card ${closed ? "closed":"open"}">
+        <div class="card-head">
+          <h3>${esc(j.jobTitle || "Untitled Job")}</h3>
+          ${statusBadge(j.status)}
+        </div>
+
+        <div class="company">🏢 ${esc(j.companyName || "Company not specified")}</div>
+        <div class="info">👷 <b>Contractor:</b> ${esc(contractor)}</div>
+        <div class="info">📍 <b>Location:</b> ${esc(j.companyLocation || j.location || "Not specified")}</div>
+        <div class="info">🎓 <b>Qualification:</b> ${esc(j.qualification || "Not specified")}</div>
+        <div class="info">🛠️ <b>Trade:</b> ${esc(j.trade || "Not specified")}</div>
+
+        <div class="stats-row">
+          <div class="mini-stat">
+            <span>Required</span>
+            <strong>${required || "—"}</strong>
+          </div>
+          <div class="mini-stat">
+            <span>Joined / Filled</span>
+            <strong>${filled}</strong>
+          </div>
+          <div class="mini-stat">
+            <span>Remaining</span>
+            <strong>${remaining}</strong>
+          </div>
+        </div>
+
+        ${required > 0 ? `
+          <div class="info">Vacancy Progress: ${Math.round(progress)}%</div>
+          <div class="progress"><div style="width:${progress}%"></div></div>
+        ` : ""}
+
+        <div class="info">💰 Salary: ${money(j.salaryMin)} - ${money(j.salaryMax)}</div>
+
+        <div class="actions">
+          <button class="btn primary small" onclick="openEdit('${j._id}')">✏️ Edit</button>
+
+          ${
+            closed
+            ? `<button class="btn success small" onclick="reopenJob('${j._id}')">🔓 Reopen</button>`
+            : `<button class="btn warning small" onclick="closeJob('${j._id}')">🔒 Close</button>`
+          }
+
+          <button class="btn danger small" onclick="deleteJob('${j._id}')">🗑️ Delete</button>
+        </div>
+      </div>
+    `;
+  }).join("");
+}
+
+function resetFilters(){
+  document.getElementById("searchInput").value = "";
+  document.getElementById("statusFilter").value = "all";
+  renderJobs();
+}
+
+/* EDIT JOB */
+
+function openEdit(id){
+  const j = allJobs.find(x=>String(x._id)===String(id));
+  if(!j) return alert("Job not found");
+
+  document.getElementById("editId").value = j._id;
+  document.getElementById("editTitle").value = j.jobTitle || "";
+  document.getElementById("editCompany").value = j.companyName || "";
+  document.getElementById("editLocation").value = j.companyLocation || "";
+  document.getElementById("editRequired").value = j.workersRequired ?? "";
+  document.getElementById("editQualification").value = j.qualification || "";
+  document.getElementById("editTrade").value = j.trade || "";
+  document.getElementById("editGender").value = j.gender || "Any";
+  document.getElementById("editSalaryMin").value = j.salaryMin || 0;
+  document.getElementById("editSalaryMax").value = j.salaryMax || 0;
+
+  document.getElementById("editOverlay").style.display = "flex";
+}
+
+function closeModal(){
+  document.getElementById("editOverlay").style.display = "none";
+}
+
+async function saveJob(event){
+  event.preventDefault();
+  if(busy) return;
+
+  const id = document.getElementById("editId").value;
+  const old = allJobs.find(x=>String(x._id)===String(id));
+  const required = Number(document.getElementById("editRequired").value);
+  const filled = Number(old?.workersFilled || 0);
+
+  if(!Number.isInteger(required) || required < 1){
+    return alert("Workers Required must be at least 1.");
+  }
+
+  if(required < filled){
+    return alert("Workers Required cannot be less than already filled workers ("+filled+").");
+  }
+
+  const body = {
+    jobTitle: document.getElementById("editTitle").value.trim(),
+    companyName: document.getElementById("editCompany").value.trim(),
+    companyLocation: document.getElementById("editLocation").value.trim(),
+    workersRequired: required,
+    qualification: document.getElementById("editQualification").value.trim(),
+    trade: document.getElementById("editTrade").value.trim(),
+    gender: document.getElementById("editGender").value,
+    salaryMin: Number(document.getElementById("editSalaryMin").value || 0),
+    salaryMax: Number(document.getElementById("editSalaryMax").value || 0)
+  };
+
+  if(!body.jobTitle) return alert("Job Title is required.");
+
+  busy = true;
+  const btn = document.getElementById("saveBtn");
+  btn.disabled = true;
+  btn.textContent = "Saving...";
+
+  try{
+    const result = await api("/admin/jobs/"+id,{
+      method:"PATCH",
+      body:JSON.stringify(body)
+    },true);
+
+    if(!result?.success) throw new Error(result?.message || "Unable to update job");
+
+    closeModal();
+    alert("✅ Job updated successfully.");
+    await loadJobs();
+
+  }catch(error){
+    alert(error.message || "Unable to update job");
+  }finally{
+    busy = false;
+    btn.disabled = false;
+    btn.textContent = "💾 Save Changes";
+  }
+}
+
+/* CLOSE JOB */
 
 async function closeJob(id){
-
-  if(
-    !confirm(
-      "क्या आप इस job को close करना चाहते हैं?"
-    )
-  ){
-
-    return;
-
-  }
-
+  if(!confirm("क्या आप इस Job को Close करना चाहते हैं?")) return;
 
   try{
+    const result = await api("/admin/jobs/"+id+"/close",{
+      method:"PATCH"
+    },true);
 
-    const result =
-      await api(
-        "/admin/jobs/" +
-        id +
-        "/close",
-        {
-          method:"PATCH"
-        },
-        true
-      );
+    if(!result?.success) throw new Error(result?.message || "Unable to close job");
 
+    alert("✅ Job closed successfully.");
+    await loadJobs();
 
-    if(
-      !result ||
-      !result.success
-    ){
-
-      throw new Error(
-        result?.message ||
-        "Unable to close job"
-      );
-
-    }
-
-
-    alert(
-      "✅ Job successfully closed."
-    );
-
-
-    await load();
-
-
+  }catch(error){
+    alert(error.message || "Unable to close job");
   }
-
-  catch(error){
-
-    console.error(
-      "CLOSE JOB ERROR:",
-      error
-    );
-
-
-    alert(
-      error.message ||
-      "Unable to close job"
-    );
-
-  }
-
 }
 
-
-/* =========================================================
-   REOPEN JOB
-========================================================= */
+/* REOPEN JOB */
 
 async function reopenJob(id){
-
-  if(
-    !confirm(
-      "क्या आप इस job को दोबारा open करना चाहते हैं?"
-    )
-  ){
-
-    return;
-
-  }
-
+  if(!confirm("क्या आप इस Job को दोबारा Open करना चाहते हैं?")) return;
 
   try{
+    const result = await api("/admin/jobs/"+id+"/reopen",{
+      method:"PATCH"
+    },true);
 
-    const result =
-      await api(
-        "/admin/jobs/" +
-        id +
-        "/reopen",
-        {
-          method:"PATCH"
-        },
-        true
-      );
+    if(!result?.success) throw new Error(result?.message || "Unable to reopen job");
 
+    alert("✅ Job reopened successfully.");
+    await loadJobs();
 
-    if(
-      !result ||
-      !result.success
-    ){
-
-      throw new Error(
-        result?.message ||
-        "Unable to reopen job"
-      );
-
-    }
-
-
-    alert(
-      "✅ Job successfully reopened."
-    );
-
-
-    await load();
-
-
+  }catch(error){
+    alert(error.message || "Unable to reopen job");
   }
-
-  catch(error){
-
-    console.error(
-      "REOPEN JOB ERROR:",
-      error
-    );
-
-
-    alert(
-      error.message ||
-      "Unable to reopen job"
-    );
-
-  }
-
 }
 
+/* DELETE JOB */
 
-/* =========================================================
-   INITIAL LOAD
-========================================================= */
+async function deleteJob(id){
+  const j = allJobs.find(x=>String(x._id)===String(id));
+  if(!j) return;
 
-load();
+  const confirmed = confirm(
+    "⚠️ DELETE JOB?\n\n"+
+    (j.jobTitle || "This Job")+
+    "\n\nThis action cannot be undone.\nContinue?"
+  );
 
+  if(!confirmed) return;
+
+  try{
+    const result = await api("/admin/jobs/"+id,{
+      method:"DELETE"
+    },true);
+
+    if(!result?.success) throw new Error(result?.message || "Unable to delete job");
+
+    alert("🗑️ Job deleted successfully.");
+    await loadJobs();
+
+  }catch(error){
+    alert(error.message || "Unable to delete job");
+  }
+}
+
+/* INITIAL LOAD */
+
+loadJobs();
 
 </script>
 
-
 </body>
-
 </html>
