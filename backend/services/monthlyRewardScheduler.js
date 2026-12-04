@@ -308,6 +308,7 @@ async function generateMonthlyRecords(
 
       status:
         "Joined",
+      source: { $ne: "JanSevaKendra" },
 
       /*
        * Referral का actual joining date
