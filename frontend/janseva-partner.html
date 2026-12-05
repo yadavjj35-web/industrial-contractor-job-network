@@ -1,62 +1,972 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Jan Seva Kendra Partner Portal</title>
+
 <style>
-*{box-sizing:border-box}body{margin:0;font-family:Arial,sans-serif;background:#f1f5f9;color:#0f172a}
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#f1f5f9;color:#0f172a}
 header{background:#0f172a;color:#fff;padding:18px 5%;display:flex;justify-content:space-between;align-items:center;gap:12px}
-main{max-width:1100px;margin:24px auto;padding:0 15px}.card{background:#fff;border-radius:14px;padding:20px;margin:14px 0;box-shadow:0 4px 18px #0f172a12}
+main{max-width:1100px;margin:24px auto;padding:0 15px}
+.card{background:#fff;border-radius:14px;padding:20px;margin:14px 0;box-shadow:0 4px 18px #0f172a12}
 input,select,textarea,button{font:inherit;padding:11px;border:1px solid #cbd5e1;border-radius:8px;width:100%;margin:6px 0}
-button{background:#0d9488;color:white;border:0;font-weight:bold;cursor:pointer}.secondary{background:#334155}.danger{background:#b91c1c}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}.stat{font-size:24px;font-weight:bold}.muted{color:#64748b;font-size:13px}.hidden{display:none}.job{border:1px solid #e2e8f0;padding:14px;border-radius:10px;margin:10px 0}
-table{width:100%;border-collapse:collapse}td,th{text-align:left;padding:9px;border-bottom:1px solid #e2e8f0;font-size:14px}
-@media(max-width:600px){header{align-items:flex-start;flex-direction:column}}
-</style></head>
+button{background:#0d9488;color:white;border:0;font-weight:bold;cursor:pointer}
+.secondary{background:#334155}
+.danger{background:#b91c1c}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.stat{font-size:24px;font-weight:bold}
+.muted{color:#64748b;font-size:13px}
+.hidden{display:none!important}
+.job{border:1px solid #e2e8f0;padding:14px;border-radius:10px;margin:10px 0}
+table{width:100%;border-collapse:collapse}
+td,th{text-align:left;padding:9px;border-bottom:1px solid #e2e8f0;font-size:14px}
+.success{color:#047857;font-weight:bold}
+.error{color:#b91c1c}
+.action-row{display:flex;gap:10px;flex-wrap:wrap}
+.action-row button{flex:1;min-width:140px}
+.resume-actions{display:flex;gap:10px;flex-wrap:wrap}
+.resume-actions button{width:auto;min-width:130px}
+.info-box{padding:12px;background:#f8fafc;border:1px solid #cbd5e1;border-radius:8px;font-size:13px;line-height:1.6}
+.resume-page{
+  background:white;
+  color:#111;
+  width:210mm;
+  min-height:297mm;
+  margin:15px auto;
+  padding:15mm 16mm;
+  box-shadow:0 3px 18px #0002;
+  font-family:Arial,Helvetica,sans-serif;
+}
+.resume-header{border-bottom:3px solid #111;padding-bottom:15px}
+.resume-name{font-size:30px;font-weight:800;text-transform:uppercase;letter-spacing:1px}
+.resume-role{font-size:13px;font-weight:bold;letter-spacing:1px;margin-top:7px;text-transform:uppercase}
+.resume-contact{font-size:11px;line-height:1.8;margin-top:10px}
+.resume-section{margin-top:18px}
+.resume-section h3{
+  font-size:13px;
+  text-transform:uppercase;
+  letter-spacing:1px;
+  border-bottom:1.5px solid #111;
+  padding-bottom:6px;
+  margin:0 0 9px;
+}
+.resume-section p,.resume-section li{font-size:11.5px;line-height:1.6}
+.resume-section ul{padding-left:18px;margin:5px 0}
+.resume-edu-row,.resume-exp-row{
+  display:flex;justify-content:space-between;gap:12px;
+  font-size:11.5px;margin:8px 0;
+}
+.resume-edu-row span:last-child,.resume-exp-row span:last-child{text-align:right}
+.resume-skills{display:flex;flex-wrap:wrap;gap:6px}
+.resume-skill{border:1px solid #555;padding:5px 8px;font-size:10.5px}
+.resume-footer{border-top:1px solid #111;margin-top:24px;padding-top:10px;font-size:10px;display:flex;justify-content:space-between}
+.editable{outline:none}
+.editable:focus{background:#fffde7}
+.edit-hint{font-size:12px;color:#64748b;margin:8px 0}
+.confirm-education{display:flex;gap:8px;align-items:center;font-size:12px;margin:8px 0}
+.confirm-education input{width:auto;margin:0}
+@media(max-width:700px){
+  header{align-items:flex-start;flex-direction:column}
+  .resume-page{width:100%;min-height:auto;padding:20px;margin:10px auto}
+  .resume-name{font-size:23px}
+  .resume-edu-row,.resume-exp-row{flex-direction:column;gap:3px}
+  .resume-edu-row span:last-child,.resume-exp-row span:last-child{text-align:left}
+  .resume-footer{gap:15px}
+}
+@page{size:A4;margin:0}
+@media print{
+  body{background:white}
+  body *{visibility:hidden!important}
+  #resumeArea,#resumeArea *{visibility:visible!important}
+  #resumeArea{
+    display:block!important;
+    position:absolute;
+    left:0;top:0;
+    width:210mm;
+    margin:0;
+    padding:0;
+  }
+  .resume-page{
+    width:210mm;
+    min-height:297mm;
+    margin:0;
+    padding:15mm 16mm;
+    box-shadow:none;
+  }
+  .no-print{display:none!important}
+  .editable:focus{background:transparent}
+  *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+</style>
+</head>
+
 <body>
-<header><div><b>JAN SEVA KENDRA</b><div class="muted" style="color:#cbd5e1">Industrial Contractor Job Network – Partner Portal</div></div><button id="logout" class="secondary hidden" style="width:auto">Logout</button></header>
+
+<header>
+  <div>
+    <b>JAN SEVA KENDRA</b>
+    <div class="muted" style="color:#cbd5e1">
+      Industrial Contractor Job Network – Partner Portal
+    </div>
+  </div>
+  <button id="logout" class="secondary hidden" style="width:auto">Logout</button>
+</header>
+
 <main>
+
+<!-- LOGIN -->
+
 <section id="login" class="card">
-<h2>Partner Login</h2><p class="muted">Use the mobile number and password provided by Admin.</p>
-<input id="mobile" inputmode="numeric" placeholder="Registered mobile number">
-<input id="password" type="password" placeholder="Password">
-<button onclick="login()">Login</button><p id="loginMsg"></p>
+  <h2>Partner Login</h2>
+  <p class="muted">Use the mobile number and password provided by Admin.</p>
+  <input id="mobile" inputmode="numeric" placeholder="Registered mobile number">
+  <input id="password" type="password" placeholder="Password">
+  <button onclick="login()">Login</button>
+  <p id="loginMsg"></p>
 </section>
+
+<!-- PARTNER PORTAL -->
+
 <section id="portal" class="hidden">
-<div class="card"><h2 id="welcome">Partner Dashboard</h2><p>Referral ID: <b id="refCode"></b> · Commission per verified joining: <b id="rate"></b></p></div>
-<div class="grid">
-<div class="card"><div class="muted">Applications</div><div class="stat" id="appCount">0</div></div>
-<div class="card"><div class="muted">Pending commission</div><div class="stat" id="pendingAmt">₹0</div></div>
-<div class="card"><div class="muted">Paid commission</div><div class="stat" id="paidAmt">₹0</div></div>
-</div>
-<div class="card"><h3>Find Jobs</h3><input id="search" placeholder="Search job, company, location or trade"><button onclick="searchJobs()">Search Jobs</button><div id="jobs"></div></div>
-<div class="card"><h3>Register Worker</h3><p class="muted">Selected job: <b id="selectedJobText">No job selected</b>. Referral ID will be attached automatically.</p>
-<form id="workerForm" onsubmit="submitWorker(event)">
-<input id="jobId" type="hidden">
-<input id="workerName" required placeholder="Worker full name">
-<input id="workerMobile" required inputmode="numeric" maxlength="10" placeholder="Worker mobile (10 digits)">
-<input id="qualification" placeholder="Qualification">
-<input id="trade" placeholder="Trade">
-<input id="experience" type="number" min="0" placeholder="Experience in years">
-<input id="skills" placeholder="Skills (comma separated)">
-<input id="preferredJob" placeholder="Preferred job">
-<input id="preferredLocation" placeholder="Preferred location">
-<button type="submit">Submit Worker Application</button><p id="applyMsg"></p>
-</form></div>
-<div class="card"><h3>My Applications</h3><button class="secondary" onclick="loadApplications()">Refresh</button><div style="overflow:auto"><table><thead><tr><th>Worker</th><th>Mobile</th><th>Job</th><th>Status</th><th>Date</th></tr></thead><tbody id="applications"></tbody></table></div></div>
-<div class="card"><h3>Commission Statement</h3><div style="overflow:auto"><table><thead><tr><th>Worker</th><th>Job</th><th>Amount</th><th>Status</th><th>Payment Ref</th></tr></thead><tbody id="commissions"></tbody></table></div></div>
-</section></main>
+
+  <div class="card">
+    <h2 id="welcome">Partner Dashboard</h2>
+    <p>
+      Referral ID: <b id="refCode"></b>
+      · Commission per verified joining: <b id="rate"></b>
+    </p>
+  </div>
+
+  <div class="grid">
+    <div class="card">
+      <div class="muted">Applications</div>
+      <div class="stat" id="appCount">0</div>
+    </div>
+    <div class="card">
+      <div class="muted">Pending commission</div>
+      <div class="stat" id="pendingAmt">₹0</div>
+    </div>
+    <div class="card">
+      <div class="muted">Paid commission</div>
+      <div class="stat" id="paidAmt">₹0</div>
+    </div>
+  </div>
+
+  <!-- JOB SEARCH -->
+
+  <div class="card">
+    <h3>Find Jobs</h3>
+    <input id="search" placeholder="Search job, company, location or trade">
+    <button onclick="searchJobs()">Search Jobs</button>
+    <div id="jobs"></div>
+  </div>
+
+  <!-- WORKER REGISTRATION -->
+
+  <div class="card">
+    <h3>Register Worker</h3>
+    <p class="muted">
+      Selected job: <b id="selectedJobText">No job selected</b>.
+      Referral ID will be attached automatically.
+    </p>
+
+    <form id="workerForm" onsubmit="submitWorker(event)">
+      <input id="jobId" type="hidden">
+
+      <input id="workerName" required placeholder="Worker full name">
+
+      <input id="workerMobile" required inputmode="numeric"
+             maxlength="10" placeholder="Worker mobile (10 digits)">
+
+      <input id="qualification" placeholder="Qualification">
+
+      <input id="trade" placeholder="Trade">
+
+      <input id="experience" type="number" min="0"
+             placeholder="Experience in years">
+
+      <input id="skills" placeholder="Skills (comma separated)">
+
+      <input id="preferredJob" placeholder="Preferred job">
+
+      <input id="preferredLocation" placeholder="Preferred location">
+
+      <button type="submit">Submit Application & Generate Resume</button>
+      <p id="applyMsg"></p>
+    </form>
+  </div>
+
+  <!-- APPLICATIONS -->
+
+  <div class="card">
+    <h3>My Applications</h3>
+    <button class="secondary" onclick="loadApplications()">Refresh</button>
+    <div style="overflow:auto">
+      <table>
+        <thead>
+          <tr>
+            <th>Worker</th>
+            <th>Mobile</th>
+            <th>Job</th>
+            <th>Status</th>
+            <th>Date</th>
+          </tr>
+        </thead>
+        <tbody id="applications"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- COMMISSIONS -->
+
+  <div class="card">
+    <h3>Commission Statement</h3>
+    <div style="overflow:auto">
+      <table>
+        <thead>
+          <tr>
+            <th>Worker</th>
+            <th>Job</th>
+            <th>Amount</th>
+            <th>Status</th>
+            <th>Payment Ref</th>
+          </tr>
+        </thead>
+        <tbody id="commissions"></tbody>
+      </table>
+    </div>
+  </div>
+
+</section>
+
+<!-- AUTOMATIC RESUME BUILDER -->
+
+<section id="resumePanel" class="card hidden">
+
+  <h2>Worker Resume Builder</h2>
+
+  <div class="info-box">
+    <b>Automatic Resume Generated</b><br>
+    Resume में Worker Registration और Selected Job की जानकारी अपने आप भरी गई है।
+    नीचे दिए गए Resume में क्लिक करके जानकारी Edit कर सकते हैं।
+  </div>
+
+  <p class="edit-hint">
+    Editing: Resume में जिस जानकारी को बदलना है, उस पर क्लिक करके लिखें।
+  </p>
+
+  <div class="resume-actions no-print">
+    <button onclick="window.print()">Print / Save PDF</button>
+    <button class="secondary" onclick="resetResumeEdits()">Reset Resume</button>
+    <button class="secondary" onclick="hideResume()">Close Resume</button>
+  </div>
+
+  <div id="educationConfirmBox" class="info-box no-print" style="margin-top:15px">
+    <b>Education Confirmation</b>
+    <p>
+      Qualification के आधार पर नीचे की Education Entries का अनुमान लगाया गया है।
+      Worker से पुष्टि करके ही इन्हें Final Resume में रखें।
+    </p>
+    <div id="educationConfirmList"></div>
+  </div>
+
+  <div id="resumeArea">
+
+    <div class="resume-page" id="resumeDocument">
+
+      <div class="resume-header">
+        <div class="resume-name editable" id="rName" contenteditable="true"></div>
+        <div class="resume-role editable" id="rRole" contenteditable="true"></div>
+        <div class="resume-contact editable" id="rContact" contenteditable="true"></div>
+      </div>
+
+      <div class="resume-section">
+        <h3>Professional Summary</h3>
+        <p class="editable" id="rSummary" contenteditable="true"></p>
+      </div>
+
+      <div class="resume-section">
+        <h3>Career Objective</h3>
+        <p class="editable" id="rObjective" contenteditable="true"></p>
+      </div>
+
+      <div class="resume-section">
+        <h3>Target Job Details</h3>
+        <div id="rJobDetails" class="editable" contenteditable="true"></div>
+      </div>
+
+      <div class="resume-section">
+        <h3>Educational Qualification</h3>
+        <div id="rEducation" class="editable" contenteditable="true"></div>
+      </div>
+
+      <div class="resume-section">
+        <h3>Work Experience</h3>
+        <div id="rExperience" class="editable" contenteditable="true"></div>
+      </div>
+
+      <div class="resume-section">
+        <h3>Technical Skills</h3>
+        <div id="rSkills" class="editable" contenteditable="true"></div>
+      </div>
+
+      <div class="resume-section">
+        <h3>Training & Certifications</h3>
+        <div id="rTraining" class="editable" contenteditable="true">
+          <p>Add your actual training or certification details here.</p>
+        </div>
+      </div>
+
+      <div class="resume-section">
+        <h3>Projects & Achievements</h3>
+        <div id="rProjects" class="editable" contenteditable="true">
+          <p>Add your actual projects or achievements here.</p>
+        </div>
+      </div>
+
+      <div class="resume-section">
+        <h3>Languages</h3>
+        <p class="editable" id="rLanguages" contenteditable="true">
+          Hindi, English
+        </p>
+      </div>
+
+      <div class="resume-section">
+        <h3>Declaration</h3>
+        <p class="editable" id="rDeclaration" contenteditable="true">
+          I hereby declare that the information provided above is true and correct
+          to the best of my knowledge and belief.
+        </p>
+      </div>
+
+      <div class="resume-footer">
+        <span class="editable" id="rPlace" contenteditable="true">Place: India</span>
+        <span class="editable" id="rSignature" contenteditable="true">Candidate Signature: __________________</span>
+      </div>
+
+    </div>
+  </div>
+
+</section>
+
+</main>
+
 <script>
-const API = (localStorage.getItem("apiUrl") || "https://industrial-contractor-job-network.onrender.com/api").replace(/\/$/,"");
-let token="", center=null;
-function money(n){return "₹"+Number(n||0).toLocaleString("en-IN")}
-async function api(path,opts={}){const r=await fetch(API+path,{...opts,headers:{"Content-Type":"application/json",...(token?{Authorization:"Bearer "+token}:{}),...(opts.headers||{})}});const d=await r.json();if(!r.ok)throw new Error(d.message||"Request failed");return d}
-async function login(){const msg=document.getElementById("loginMsg");msg.textContent="Logging in...";try{const d=await api("/janseva/login",{method:"POST",body:JSON.stringify({mobile:document.getElementById("mobile").value,password:document.getElementById("password").value})});token=d.token;center=d.center;document.getElementById("login").classList.add("hidden");document.getElementById("portal").classList.remove("hidden");document.getElementById("logout").classList.remove("hidden");document.getElementById("welcome").textContent="Welcome, "+center.ownerName+" – "+center.centerName;document.getElementById("refCode").textContent=center.referralCode;document.getElementById("rate").textContent=money(center.commissionPerJoining);loadApplications();loadCommissions()}catch(e){msg.textContent=e.message}}
-function logout(){token="";center=null;location.reload()}document.getElementById("logout").onclick=logout;
-async function searchJobs(){const q=encodeURIComponent(document.getElementById("search").value);const box=document.getElementById("jobs");box.textContent="Searching...";try{const d=await api("/janseva/jobs?q="+q);box.innerHTML=d.jobs.map(j=>`<div class="job"><b>${esc(j.jobTitle)}</b><div>${esc(j.companyName||"")} · ${esc(j.companyLocation||"")}</div><div class="muted">${esc(j.qualification||"")} · ${esc(j.trade||"")} · Salary ₹${Number(j.salaryMin||0)} - ₹${Number(j.salaryMax||0)}</div><button onclick="chooseJob('${j._id}','${esc(j.jobTitle)} – ${esc(j.companyName||"")}')">Register Worker for this Job</button></div>`).join("")||"No active jobs found"}catch(e){box.textContent=e.message}}
-function chooseJob(id,title){document.getElementById("jobId").value=id;document.getElementById("selectedJobText").textContent=title;document.getElementById("workerForm").scrollIntoView({behavior:"smooth"})}
-async function submitWorker(e){e.preventDefault();const msg=document.getElementById("applyMsg");msg.textContent="Submitting...";try{const body={jobId:document.getElementById("jobId").value,workerName:document.getElementById("workerName").value,workerMobile:document.getElementById("workerMobile").value,qualification:document.getElementById("qualification").value,trade:document.getElementById("trade").value,experience:document.getElementById("experience").value,skills:document.getElementById("skills").value,preferredJob:document.getElementById("preferredJob").value,preferredLocation:document.getElementById("preferredLocation").value,referralCode:center.referralCode};const d=await api("/public-worker/apply",{method:"POST",body:JSON.stringify(body)});msg.textContent="Application submitted. Tracking ID: "+d.trackingToken;document.getElementById("workerForm").reset();document.getElementById("jobId").value="";document.getElementById("selectedJobText").textContent="No job selected";loadApplications()}catch(e){msg.textContent=e.message}}
-async function loadApplications(){try{const d=await api("/janseva/applications");document.getElementById("appCount").textContent=d.requests.length;document.getElementById("applications").innerHTML=d.requests.map(x=>`<tr><td>${esc(x.workerName)}</td><td>${esc(x.workerMobile)}</td><td>${esc(x.jobId?.jobTitle||"")}</td><td>${esc(x.status)}</td><td>${new Date(x.createdAt).toLocaleDateString("en-IN")}</td></tr>`).join("")}catch(e){console.error(e)}}
-async function loadCommissions(){try{const d=await api("/janseva/commissions");document.getElementById("pendingAmt").textContent=money(d.summary.pending);document.getElementById("paidAmt").textContent=money(d.summary.paid);document.getElementById("commissions").innerHTML=d.commissions.map(x=>`<tr><td>${esc(x.workerName)}</td><td>${esc(x.jobId?.jobTitle||"")}</td><td>${money(x.amount)}</td><td>${esc(x.status)}</td><td>${esc(x.paymentReference||"-")}</td></tr>`).join("")}catch(e){console.error(e)}}
-function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
-</script></body></html>
+/* =========================================
+   API CONFIGURATION
+========================================= */
+
+const API = (
+  localStorage.getItem("apiUrl") ||
+  "https://industrial-contractor-job-network.onrender.com/api"
+).replace(/\/$/,"");
+
+let token = "";
+let center = null;
+let selectedJob = null;
+let availableJobs = [];
+let lastResumeData = null;
+
+function money(n){
+  return "₹" + Number(n || 0).toLocaleString("en-IN");
+}
+
+async function api(path,opts={}){
+  const r = await fetch(API + path,{
+    ...opts,
+    headers:{
+      "Content-Type":"application/json",
+      ...(token ? {Authorization:"Bearer "+token} : {}),
+      ...(opts.headers || {})
+    }
+  });
+
+  const d = await r.json();
+
+  if(!r.ok) throw new Error(d.message || "Request failed");
+
+  return d;
+}
+
+function esc(s){
+  return String(s ?? "").replace(/[&<>"']/g,c=>({
+    "&":"&amp;",
+    "<":"&lt;",
+    ">":"&gt;",
+    '"':"&quot;",
+    "'":"&#39;"
+  })[c]);
+}
+
+/* =========================================
+   LOGIN
+========================================= */
+
+async function login(){
+
+  const msg = document.getElementById("loginMsg");
+  msg.textContent = "Logging in...";
+
+  try{
+
+    const d = await api("/janseva/login",{
+      method:"POST",
+      body:JSON.stringify({
+        mobile:document.getElementById("mobile").value,
+        password:document.getElementById("password").value
+      })
+    });
+
+    token = d.token;
+    center = d.center;
+
+    document.getElementById("login").classList.add("hidden");
+    document.getElementById("portal").classList.remove("hidden");
+    document.getElementById("logout").classList.remove("hidden");
+
+    document.getElementById("welcome").textContent =
+      "Welcome, " + center.ownerName + " – " + center.centerName;
+
+    document.getElementById("refCode").textContent = center.referralCode;
+    document.getElementById("rate").textContent = money(center.commissionPerJoining);
+
+    loadApplications();
+    loadCommissions();
+
+  }catch(e){
+    msg.textContent = e.message;
+  }
+}
+
+function logout(){
+  token = "";
+  center = null;
+  location.reload();
+}
+
+document.getElementById("logout").onclick = logout;
+
+/* =========================================
+   JOB SEARCH
+========================================= */
+
+async function searchJobs(){
+
+  const q = encodeURIComponent(document.getElementById("search").value);
+  const box = document.getElementById("jobs");
+
+  box.textContent = "Searching...";
+
+  try{
+
+    const d = await api("/janseva/jobs?q=" + q);
+
+    availableJobs = d.jobs || [];
+
+    if(!availableJobs.length){
+      box.textContent = "No active jobs found";
+      return;
+    }
+
+    box.innerHTML = availableJobs.map((j,index)=>`
+
+      <div class="job">
+
+        <b>${esc(j.jobTitle)}</b>
+
+        <div>
+          ${esc(j.companyName || "")}
+          · ${esc(j.companyLocation || "")}
+        </div>
+
+        <div class="muted">
+          Required Qualification: ${esc(j.qualification || "Not specified")}
+          · Trade: ${esc(j.trade || "Not specified")}
+          · Salary: ${money(j.salaryMin)} - ${money(j.salaryMax)}
+        </div>
+
+        <button type="button" onclick="chooseJob(${index})">
+          Register Worker for this Job
+        </button>
+
+      </div>
+
+    `).join("");
+
+  }catch(e){
+    box.textContent = e.message;
+  }
+}
+
+function chooseJob(index){
+
+  const job = availableJobs[index];
+
+  if(!job) return;
+
+  selectedJob = job;
+
+  document.getElementById("jobId").value = job._id;
+
+  document.getElementById("selectedJobText").textContent =
+    (job.jobTitle || "Job") + " – " + (job.companyName || "");
+
+  if(!document.getElementById("preferredJob").value){
+    document.getElementById("preferredJob").value = job.jobTitle || "";
+  }
+
+  if(!document.getElementById("preferredLocation").value){
+    document.getElementById("preferredLocation").value =
+      job.companyLocation || "";
+  }
+
+  document.getElementById("workerForm").scrollIntoView({
+    behavior:"smooth"
+  });
+}
+
+/* =========================================
+   WORKER APPLICATION
+========================================= */
+
+async function submitWorker(e){
+
+  e.preventDefault();
+
+  const msg = document.getElementById("applyMsg");
+
+  if(!selectedJob || !document.getElementById("jobId").value){
+    msg.textContent = "Please select a job first.";
+    msg.className = "error";
+    return;
+  }
+
+  msg.textContent = "Submitting application...";
+  msg.className = "";
+
+  const worker = {
+    jobId:document.getElementById("jobId").value,
+    workerName:document.getElementById("workerName").value.trim(),
+    workerMobile:document.getElementById("workerMobile").value.trim(),
+    qualification:document.getElementById("qualification").value.trim(),
+    trade:document.getElementById("trade").value.trim(),
+    experience:document.getElementById("experience").value,
+    skills:document.getElementById("skills").value.trim(),
+    preferredJob:document.getElementById("preferredJob").value.trim(),
+    preferredLocation:document.getElementById("preferredLocation").value.trim(),
+    referralCode:center.referralCode
+  };
+
+  try{
+
+    const d = await api("/public-worker/apply",{
+      method:"POST",
+      body:JSON.stringify(worker)
+    });
+
+    msg.textContent =
+      "Application submitted successfully. Tracking ID: " +
+      (d.trackingToken || "Submitted");
+
+    msg.className = "success";
+
+    /*
+      APPLICATION SUCCESS KE BAAD
+      AUTOMATIC RESUME GENERATE HOGA
+    */
+
+    generateAutomaticResume(worker,selectedJob);
+
+    loadApplications();
+
+    /*
+      Form reset hone ke baad bhi Resume ka data
+      lastResumeData mein available rahega.
+    */
+
+    document.getElementById("workerForm").reset();
+    document.getElementById("jobId").value = "";
+    document.getElementById("selectedJobText").textContent = "No job selected";
+
+    selectedJob = null;
+
+  }catch(e){
+
+    msg.textContent = e.message;
+    msg.className = "error";
+
+  }
+}
+
+/* =========================================
+   EDUCATION AUTO INFERENCE
+========================================= */
+
+function inferEducation(qualification){
+
+  const q = String(qualification || "").toLowerCase().trim();
+
+  let list = [];
+
+  if(!q) return list;
+
+  const has10 = /10th|high school|matric/.test(q);
+  const has12 = /12th|intermediate|inter\b/.test(q);
+  const hasIti = /\biti\b/.test(q);
+  const hasDiploma = /diploma|polytechnic/.test(q);
+  const hasBtech = /b\.?tech|bachelor of technology/.test(q);
+  const hasMtech = /m\.?tech|master of technology/.test(q);
+  const hasPG = /post.?graduation|post graduate|master|mba|mca|m\.sc|m\.a/.test(q);
+  const hasGraduation = /graduation|graduate|b\.?a|b\.?sc|b\.?com|bachelor|b\.?tech/.test(q);
+
+  if(has10 || has12 || hasIti || hasDiploma || hasGraduation || hasPG){
+    list.push({
+      name:"High School (10th)",
+      inferred:!has10,
+      confirmed:has10
+    });
+  }
+
+  if(has12 || hasGraduation || hasPG || hasBtech || hasMtech){
+    list.push({
+      name:"Intermediate (12th)",
+      inferred:!has12,
+      confirmed:has12
+    });
+  }
+
+  if(hasIti){
+    list.push({
+      name:"ITI",
+      inferred:false,
+      confirmed:true
+    });
+  }
+
+  if(hasDiploma){
+    list.push({
+      name:"Diploma / Polytechnic",
+      inferred:false,
+      confirmed:true
+    });
+  }
+
+  if(hasBtech){
+    list.push({
+      name:"B.Tech",
+      inferred:false,
+      confirmed:true
+    });
+  }else if(hasGraduation && !hasPG){
+    list.push({
+      name:"Graduation",
+      inferred:false,
+      confirmed:true
+    });
+  }
+
+  if(hasMtech){
+    list.push({
+      name:"M.Tech",
+      inferred:false,
+      confirmed:true
+    });
+  }else if(hasPG){
+    list.push({
+      name:"Post Graduation",
+      inferred:false,
+      confirmed:true
+    });
+  }
+
+  return list;
+}
+
+/* =========================================
+   AUTO RESUME GENERATOR
+========================================= */
+
+function generateAutomaticResume(worker,job){
+
+  lastResumeData = {
+    worker:{...worker},
+    job:{...job}
+  };
+
+  const education = inferEducation(worker.qualification);
+
+  const name = worker.workerName || "";
+  const role = job.jobTitle || worker.preferredJob || worker.trade || "Professional";
+
+  document.getElementById("rName").textContent = name.toUpperCase();
+
+  document.getElementById("rRole").textContent = role.toUpperCase();
+
+  document.getElementById("rContact").innerHTML =
+    "Mobile: " + esc(worker.workerMobile) +
+    "<br>Address / Preferred Location: " +
+    esc(worker.preferredLocation || job.companyLocation || "Not provided");
+
+  /*
+    Job ke hisab se summary,
+    lekin sirf worker ki real skills.
+  */
+
+  const skillText = worker.skills || "relevant technical skills";
+
+  document.getElementById("rSummary").textContent =
+    name + " is a candidate with " +
+    (worker.qualification || "educational background not specified") +
+    " qualification" +
+    (worker.experience && Number(worker.experience) > 0
+      ? " and " + worker.experience + " years of experience"
+      : "") +
+    ". Interested in the " + role +
+    " position. Skills provided by the candidate include " +
+    skillText + ".";
+
+  document.getElementById("rObjective").textContent =
+    "To work as " + role +
+    " at " + (job.companyName || "a reputed organization") +
+    " and use my actual educational background, experience and skills " +
+    "to contribute to the organization's work while developing my professional abilities.";
+
+  /*
+    Selected Job Details
+  */
+
+  document.getElementById("rJobDetails").innerHTML = `
+    <p><b>Position:</b> ${esc(job.jobTitle || worker.preferredJob || "Not specified")}</p>
+    <p><b>Company:</b> ${esc(job.companyName || "Not specified")}</p>
+    <p><b>Location:</b> ${esc(job.companyLocation || worker.preferredLocation || "Not specified")}</p>
+    <p><b>Job Qualification Requirement:</b> ${esc(job.qualification || "Not specified")}</p>
+    <p><b>Required Trade:</b> ${esc(job.trade || "Not specified")}</p>
+    <p><b>Salary Range:</b> ${esc(money(job.salaryMin))} - ${esc(money(job.salaryMax))}</p>
+  `;
+
+  /*
+    Education entries
+  */
+
+  let eduHTML = "";
+
+  education.forEach((item,index)=>{
+
+    eduHTML += `
+      <div class="resume-edu-row">
+        <span><b>${esc(item.name)}</b></span>
+        <span>${item.inferred ? "Please confirm" : "Provided qualification"}</span>
+      </div>
+    `;
+
+  });
+
+  if(!eduHTML){
+    eduHTML = "<p>Education details not provided. Please add actual qualifications.</p>";
+  }
+
+  document.getElementById("rEducation").innerHTML = eduHTML;
+
+  /*
+    Experience: no fake company or responsibilities
+  */
+
+  const exp = Number(worker.experience || 0);
+
+  if(exp > 0){
+
+    document.getElementById("rExperience").innerHTML =
+      `<p><b>Relevant Experience:</b> ${esc(exp)} years</p>
+       <p>Previous company name, job role and work responsibilities can be added here after confirmation.</p>`;
+
+  }else{
+
+    document.getElementById("rExperience").innerHTML =
+      "<p>Fresher / Experience not provided. Add actual internship or work experience if available.</p>";
+
+  }
+
+  /*
+    Skills: only candidate-entered skills
+  */
+
+  const skills = String(worker.skills || "")
+    .split(",")
+    .map(s=>s.trim())
+    .filter(Boolean);
+
+  document.getElementById("rSkills").innerHTML =
+    skills.length
+      ? `<div class="resume-skills">${
+          skills.map(s=>`<span class="resume-skill">${esc(s)}</span>`).join("")
+        }</div>`
+      : "<p>Please add actual skills.</p>";
+
+  document.getElementById("rPlace").textContent =
+    "Place: " + (worker.preferredLocation || job.companyLocation || "India");
+
+  document.getElementById("rSignature").textContent =
+    "Candidate Signature: " + name;
+
+  /*
+    Education confirmation controls
+  */
+
+  const confirmBox = document.getElementById("educationConfirmList");
+
+  confirmBox.innerHTML = education.length
+    ? education.map((item,index)=>`
+      <label class="confirm-education">
+        <input type="checkbox"
+          class="education-check"
+          data-index="${index}"
+          ${item.confirmed ? "checked" : ""}>
+        <span>
+          ${esc(item.name)}
+          ${item.inferred
+            ? '<span class="muted"> (Inferred – please verify)</span>'
+            : '<span class="success"> (Entered qualification)</span>'}
+        </span>
+      </label>
+    `).join("")
+    : "<p>No qualification detected. Please add Education manually in Resume.</p>";
+
+  document.getElementById("resumePanel").classList.remove("hidden");
+
+  document.getElementById("resumePanel").scrollIntoView({
+    behavior:"smooth"
+  });
+
+}
+
+/* =========================================
+   EDUCATION CONFIRMATION
+========================================= */
+
+document.getElementById("educationConfirmList").addEventListener("change",function(){
+
+  if(!lastResumeData) return;
+
+  const education = inferEducation(lastResumeData.worker.qualification);
+
+  const checks = document.querySelectorAll(".education-check");
+
+  const confirmed = [];
+
+  checks.forEach((check,index)=>{
+    if(check.checked && education[index]){
+      confirmed.push(education[index].name);
+    }
+  });
+
+  let html = "";
+
+  confirmed.forEach(name=>{
+    html += `
+      <div class="resume-edu-row">
+        <span><b>${esc(name)}</b></span>
+        <span>Confirmed by candidate</span>
+      </div>
+    `;
+  });
+
+  document.getElementById("rEducation").innerHTML =
+    html || "<p>No education confirmed. Add verified education manually.</p>";
+
+});
+
+/* =========================================
+   RESUME CONTROLS
+========================================= */
+
+function hideResume(){
+  document.getElementById("resumePanel").classList.add("hidden");
+}
+
+function resetResumeEdits(){
+
+  if(!lastResumeData) return;
+
+  if(!confirm("Resume edits reset karke original generated resume dikhayein?")){
+    return;
+  }
+
+  generateAutomaticResume(
+    lastResumeData.worker,
+    lastResumeData.job
+  );
+
+}
+
+/* =========================================
+   APPLICATION LIST
+========================================= */
+
+async function loadApplications(){
+
+  try{
+
+    const d = await api("/janseva/applications");
+
+    document.getElementById("appCount").textContent =
+      (d.requests || []).length;
+
+    document.getElementById("applications").innerHTML =
+      (d.requests || []).map(x=>`
+
+        <tr>
+          <td>${esc(x.workerName)}</td>
+          <td>${esc(x.workerMobile)}</td>
+          <td>${esc(x.jobId?.jobTitle || "")}</td>
+          <td>${esc(x.status)}</td>
+          <td>${x.createdAt ? new Date(x.createdAt).toLocaleDateString("en-IN") : ""}</td>
+        </tr>
+
+      `).join("");
+
+  }catch(e){
+    console.error(e);
+  }
+}
+
+/* =========================================
+   COMMISSION LIST
+========================================= */
+
+async function loadCommissions(){
+
+  try{
+
+    const d = await api("/janseva/commissions");
+
+    document.getElementById("pendingAmt").textContent =
+      money(d.summary?.pending);
+
+    document.getElementById("paidAmt").textContent =
+      money(d.summary?.paid);
+
+    document.getElementById("commissions").innerHTML =
+      (d.commissions || []).map(x=>`
+
+        <tr>
+          <td>${esc(x.workerName)}</td>
+          <td>${esc(x.jobId?.jobTitle || "")}</td>
+          <td>${money(x.amount)}</td>
+          <td>${esc(x.status)}</td>
+          <td>${esc(x.paymentReference || "-")}</td>
+        </tr>
+
+      `).join("");
+
+  }catch(e){
+    console.error(e);
+  }
+}
+
+</script>
+
+</body>
+</html>
