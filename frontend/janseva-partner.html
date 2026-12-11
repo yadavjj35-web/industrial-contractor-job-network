@@ -118,6 +118,63 @@ th{background:#f8fafc;color:#475569;font-size:12px}
 .job-meta span{font-size:11px;background:#f1f5f9;padding:6px 9px;border-radius:6px;color:#475569}
 .job-bottom{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-top:14px}
 .job-salary{font-weight:bold;color:#047857}
+.job-actions{display:flex;gap:8px;flex-wrap:wrap}
+.job-actions button{flex:1;min-width:140px}
+
+/* JOB DETAILS MODAL */
+.modal-overlay{
+ position:fixed;inset:0;background:#0f172a99;
+ z-index:100;display:flex;align-items:center;justify-content:center;
+ padding:15px;overflow-y:auto;
+}
+.modal-box{
+ background:#fff;width:100%;max-width:850px;max-height:92vh;
+ overflow-y:auto;border-radius:16px;box-shadow:0 20px 70px #0004;
+}
+.modal-header{
+ position:sticky;top:0;background:#fff;z-index:2;
+ padding:19px 22px;border-bottom:1px solid var(--border);
+ display:flex;align-items:center;justify-content:space-between;gap:10px;
+}
+.modal-header h2{font-size:19px;margin:0}
+.modal-close{
+ border:0;background:#f1f5f9;border-radius:8px;
+ width:36px;height:36px;font-size:22px;color:#334155;
+}
+.modal-body{padding:22px}
+.details-company{
+ background:#f0fdfa;border:1px solid #99f6e4;
+ padding:16px;border-radius:11px;margin-bottom:18px;
+}
+.details-company h2{margin:0 0 6px;font-size:22px}
+.details-section{margin:20px 0}
+.details-section h3{
+ font-size:14px;margin:0 0 12px;padding-bottom:9px;
+ border-bottom:1px solid var(--border);color:#0f766e;
+}
+.details-grid{
+ display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;
+}
+.detail-item{
+ padding:12px;background:#f8fafc;border:1px solid #edf2f7;
+ border-radius:9px;min-width:0;
+}
+.detail-label{font-size:11px;color:var(--muted);margin-bottom:6px}
+.detail-value{font-size:14px;font-weight:bold;overflow-wrap:anywhere}
+.detail-full{grid-column:1/-1}
+.details-skills{display:flex;flex-wrap:wrap;gap:7px}
+.details-skill{
+ background:#ccfbf1;color:#115e59;border-radius:20px;
+ padding:7px 11px;font-size:12px;font-weight:bold;
+}
+.modal-footer{
+ position:sticky;bottom:0;background:#fff;border-top:1px solid var(--border);
+ padding:15px 22px;display:flex;gap:10px;justify-content:flex-end;
+}
+.modal-footer button{min-width:150px}
+.status-active{background:#dcfce7;color:#166534}
+.status-partial{background:#fef3c7;color:#92400e}
+.status-closed{background:#fee2e2;color:#991b1b}
 
 /* LOGIN */
 .login-wrap{max-width:430px;margin:8vh auto;padding:15px}
@@ -171,6 +228,14 @@ th{background:#f8fafc;color:#475569;font-size:12px}
  .resume-name{font-size:23px}
  .resume-edu-row{flex-direction:column;gap:3px}
  .resume-footer{gap:15px}
+ .details-grid{grid-template-columns:1fr}
+ .detail-full{grid-column:auto}
+ .modal-overlay{padding:7px}
+ .modal-box{max-height:96vh}
+ .modal-body{padding:15px}
+ .modal-footer{padding:12px;flex-direction:column-reverse}
+ .modal-footer button{width:100%}
+ .job-actions{width:100%}
 }
 @media(max-width:420px){
  .grid{grid-template-columns:1fr 1fr}
@@ -513,6 +578,21 @@ th{background:#f8fafc;color:#475569;font-size:12px}
  </div>
 </div>
 
+<!-- JOB DETAILS MODAL -->
+<div id="jobDetailsModal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="detailsTitle">
+ <div class="modal-box">
+  <div class="modal-header">
+   <h2 id="detailsTitle">Complete Job Details</h2>
+   <button class="modal-close" type="button" onclick="closeJobDetails()" aria-label="Close">×</button>
+  </div>
+  <div class="modal-body" id="jobDetailsContent"></div>
+  <div class="modal-footer">
+   <button class="btn light" type="button" onclick="closeJobDetails()">Close</button>
+   <button class="btn" type="button" id="applyFromDetails">Apply for This Job →</button>
+  </div>
+ </div>
+</div>
+
 <script>
 /* =========================================
    API + SESSION CONFIGURATION
@@ -531,10 +611,12 @@ let filteredJobs=[];
 let lastResumeData=null;
 let loginInProgress=false;
 let applicationInProgress=false;
+let modalJob=null;
 
 function money(n){
  return "₹"+Number(n||0).toLocaleString("en-IN");
 }
+
 function salaryText(job){
  const min=Number(job.salaryMin||0);
  const max=Number(job.salaryMax||0);
@@ -542,10 +624,47 @@ function salaryText(job){
  if(min&&max)return money(min)+" - "+money(max);
  return money(min||max);
 }
+
 function esc(s){
  return String(s??"").replace(/[&<>"']/g,c=>({
   "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
  })[c]);
+}
+
+function dateText(value){
+ if(!value)return "Not specified";
+ const date=new Date(value);
+ if(Number.isNaN(date.getTime()))return "Not specified";
+ return date.toLocaleDateString("en-IN",{
+  day:"2-digit",month:"short",year:"numeric"
+ });
+}
+
+function displayValue(value,fallback="Not specified"){
+ if(value===null||value===undefined||value==="")return fallback;
+ if(typeof value==="boolean")return value?"Yes":"No";
+ if(Array.isArray(value)){
+  return value.length?value.map(v=>String(v)).join(", "):fallback;
+ }
+ if(typeof value==="object")return fallback;
+ return String(value);
+}
+
+function detailItem(label,value,full=false){
+ return `
+  <div class="detail-item ${full?"detail-full":""}">
+   <div class="detail-label">${esc(label)}</div>
+   <div class="detail-value">${esc(displayValue(value))}</div>
+  </div>
+ `;
+}
+
+function getJobStatusClass(status){
+ const s=String(status||"").toLowerCase();
+ if(s==="active")return "status-active";
+ if(s==="partially filled")return "status-partial";
+ if(s==="closed")return "status-closed";
+ return "";
 }
 
 /* =========================================
@@ -599,9 +718,11 @@ function goTo(id){
  document.getElementById("sidebar").classList.remove("open");
  window.scrollTo({top:0,behavior:"smooth"});
 }
+
 document.querySelectorAll(".nav-btn").forEach(btn=>{
  btn.addEventListener("click",()=>goTo(btn.dataset.target));
 });
+
 function toggleSidebar(){
  document.getElementById("sidebar").classList.toggle("open");
 }
@@ -762,9 +883,15 @@ function applyJobFilters(){
  filteredJobs=availableJobs.filter(job=>{
   const titleMatch=includesText(job.jobTitle,title);
   const companyMatch=includesText(job.companyName,company);
-  const locationMatch=includesText(job.companyLocation,location);
+  const locationMatch=includesText(
+   [job.companyLocation,job.industrialArea,job.plantUnit].filter(Boolean).join(" "),
+   location
+  );
   const qualificationMatch=includesText(job.qualification,qualification);
-  const tradeMatch=includesText(job.trade,trade);
+  const tradeMatch=includesText(
+   [job.trade,job.department].filter(Boolean).join(" "),
+   trade
+  );
 
   const salaryMin=Number(job.salaryMin||0);
   const salaryMax=Number(job.salaryMax||job.salaryMin||0);
@@ -808,21 +935,184 @@ function renderJobs(){
     <span>🎓 ${esc(j.qualification||"Qualification not specified")}</span>
     <span>🛠 ${esc(j.trade||"Trade not specified")}</span>
     <span>💰 ${esc(salaryText(j))}</span>
+    <span>🏭 ${esc(j.plantUnit||j.industrialArea||"Plant not specified")}</span>
    </div>
    <div class="job-bottom">
     <span class="job-salary">${esc(salaryText(j))}</span>
-    <button class="btn" type="button" data-select-job="${index}">Select Job & Register Worker</button>
+    <div class="job-actions">
+     <button class="btn light" type="button" data-view-job="${index}">View Full Details</button>
+     <button class="btn" type="button" data-select-job="${index}">Apply / Register</button>
+    </div>
    </div>
   </div>
  `).join("");
 }
 
+/* =========================================
+   JOB CARD BUTTONS
+========================================= */
 document.getElementById("jobs").addEventListener("click",function(e){
- const btn=e.target.closest("[data-select-job]");
- if(!btn)return;
- chooseJob(Number(btn.dataset.selectJob));
+ const viewBtn=e.target.closest("[data-view-job]");
+ const selectBtn=e.target.closest("[data-select-job]");
+
+ if(viewBtn){
+  const index=Number(viewBtn.dataset.viewJob);
+  showJobDetails(filteredJobs[index]);
+  return;
+ }
+
+ if(selectBtn){
+  const index=Number(selectBtn.dataset.selectJob);
+  chooseJob(index);
+ }
 });
 
+/* =========================================
+   FULL JOB DETAILS MODAL
+========================================= */
+function showJobDetails(job){
+ if(!job)return;
+
+ modalJob=job;
+
+ const status=job.status||"Not specified";
+ const required=job.workersRequired;
+ const filled=Number(job.workersFilled||0);
+
+ let remaining="Not specified";
+
+ if(required!==null&&required!==undefined&&Number(required)>0){
+  remaining=Math.max(0,Number(required)-filled);
+ }
+
+ const skills=Array.isArray(job.skills)
+  ?job.skills
+  :String(job.skills||"").split(",").filter(Boolean);
+
+ const statusClass=getJobStatusClass(status);
+
+ const html=`
+  <div class="details-company">
+   <span class="badge ${statusClass}">${esc(status)}</span>
+   <h2 id="detailsTitle">${esc(job.jobTitle||"Job Title Not Available")}</h2>
+   <div style="font-size:14px;font-weight:bold;color:#334155">
+    ${esc(job.companyName||"Company not specified")}
+   </div>
+   <p class="muted" style="margin-bottom:0">
+    ${esc(job.companyLocation||"Location not specified")}
+   </p>
+  </div>
+
+  <div class="details-section">
+   <h3>🏢 Company & Workplace Information</h3>
+   <div class="details-grid">
+    ${detailItem("Company Name",job.companyName)}
+    ${detailItem("Company Location",job.companyLocation)}
+    ${detailItem("Plant / Unit",job.plantUnit)}
+    ${detailItem("Industrial Area",job.industrialArea)}
+    ${detailItem("Department",job.department)}
+    ${detailItem("Job Type",job.jobType)}
+   </div>
+  </div>
+
+  <div class="details-section">
+   <h3>💼 Job & Eligibility Details</h3>
+   <div class="details-grid">
+    ${detailItem("Job Title",job.jobTitle)}
+    ${detailItem("Qualification Required",job.qualification)}
+    ${detailItem("Required Trade",job.trade)}
+    ${detailItem("Gender Requirement",job.gender||"Any")}
+    ${detailItem("Minimum Experience",job.experienceMin!=null?job.experienceMin+" Years":null)}
+    ${detailItem("Maximum Experience",job.experienceMax!=null?job.experienceMax+" Years":null)}
+   </div>
+  </div>
+
+  <div class="details-section">
+   <h3>🛠 Required Skills</h3>
+   <div class="detail-item">
+    ${
+     skills.length
+     ?'<div class="details-skills">'+skills.map(skill=>'<span class="details-skill">'+esc(skill)+'</span>').join("")+'</div>'
+     :'<span class="muted">Skills not specified</span>'
+    }
+   </div>
+  </div>
+
+  <div class="details-section">
+   <h3>💰 Salary & Benefits</h3>
+   <div class="details-grid">
+    ${detailItem("Minimum Salary",Number(job.salaryMin||0)>0?money(job.salaryMin):"Not specified")}
+    ${detailItem("Maximum Salary",Number(job.salaryMax||0)>0?money(job.salaryMax):"Not specified")}
+    ${detailItem("Salary Range",salaryText(job))}
+    ${detailItem("Benefits",job.benefits,"")}
+   </div>
+  </div>
+
+  <div class="details-section">
+   <h3>👥 Vacancy Information</h3>
+   <div class="details-grid">
+    ${detailItem("Total Workers Required",required)}
+    ${detailItem("Workers Already Filled",filled)}
+    ${detailItem("Remaining Vacancies",remaining)}
+    ${detailItem("Current Job Status",status)}
+   </div>
+  </div>
+
+  <div class="details-section">
+   <h3>📅 Important Dates</h3>
+   <div class="details-grid">
+    ${detailItem("Joining Date",dateText(job.joiningDate))}
+    ${detailItem("Last Date to Apply",dateText(job.lastDate))}
+    ${detailItem("Job Posted Date",dateText(job.createdAt))}
+    ${detailItem("Last Updated",dateText(job.updatedAt))}
+   </div>
+  </div>
+
+  <div class="details-section">
+   <h3>📌 Additional Information</h3>
+   <div class="details-grid">
+    ${detailItem("Job ID",job._id)}
+    ${detailItem("Contractor Name",job.contractorName)}
+   </div>
+  </div>
+
+  <p class="muted">
+   Note: Job की जानकारी वही दिखाई गई है जो उपलब्ध Job Record/API से प्राप्त हुई है।
+  </p>
+ `;
+
+ document.getElementById("jobDetailsContent").innerHTML=html;
+ document.getElementById("jobDetailsModal").classList.remove("hidden");
+ document.body.style.overflow="hidden";
+}
+
+function closeJobDetails(){
+ document.getElementById("jobDetailsModal").classList.add("hidden");
+ document.body.style.overflow="";
+ modalJob=null;
+}
+
+document.getElementById("applyFromDetails").addEventListener("click",function(){
+ if(!modalJob)return;
+
+ const job=modalJob;
+ closeJobDetails();
+ chooseJobObject(job);
+});
+
+document.getElementById("jobDetailsModal").addEventListener("click",function(e){
+ if(e.target===this)closeJobDetails();
+});
+
+document.addEventListener("keydown",function(e){
+ if(e.key==="Escape"){
+  closeJobDetails();
+ }
+});
+
+/* =========================================
+   FILTER RESET + LIVE FILTERS
+========================================= */
 function clearFilters(){
  [
   "filterTitle","filterCompany","filterLocation","filterQualification",
@@ -841,11 +1131,20 @@ function clearFilters(){
  document.getElementById(id).addEventListener("change",applyJobFilters);
 });
 
+/* =========================================
+   SELECT JOB
+========================================= */
 function chooseJob(index){
  const job=filteredJobs[index];
  if(!job)return;
+ chooseJobObject(job);
+}
+
+function chooseJobObject(job){
+ if(!job)return;
 
  selectedJob=job;
+
  document.getElementById("jobId").value=job._id||"";
  document.getElementById("selectedJobText").textContent=
   (job.jobTitle||"Job")+" – "+(job.companyName||"");
@@ -853,9 +1152,11 @@ function chooseJob(index){
  if(!document.getElementById("preferredJob").value){
   document.getElementById("preferredJob").value=job.jobTitle||"";
  }
+
  if(!document.getElementById("preferredLocation").value){
   document.getElementById("preferredLocation").value=job.companyLocation||"";
  }
+
  goTo("workerRegistration");
 }
 
@@ -1060,6 +1361,7 @@ document.getElementById("educationConfirmList").addEventListener("change",functi
 function hideResume(){
  goTo("dashboard");
 }
+
 function resetResumeEdits(){
  if(!lastResumeData)return;
  if(!confirm("Resume edits reset करके original generated Resume दिखाएँ?"))return;
