@@ -1,6 +1,7 @@
 require("dotenv").config();
 
 const express = require("express");
+const path = require("path");
 const cors = require("cors");
 const rateLimit = require("express-rate-limit");
 
@@ -21,7 +22,57 @@ const monthlyRewardScheduler =
   require("./services/monthlyRewardScheduler");
 
 
+
 const app = express();
+
+/* =========================================================
+   ELECTRON DESKTOP AUTO-UPDATE FILE HOSTING
+   Publish generated electron-builder files in:
+   <backend-root>/updates/
+   URL: https://industrial-contractor-job-network.onrender.com/updates/
+========================================================= */
+
+const UPDATE_FILES_DIR = path.join(__dirname, "updates");
+
+app.get("/updates/health", (_req, res) => {
+  res.set("Cache-Control", "no-store");
+  res.json({
+    success: true,
+    message: "Desktop update hosting is online",
+    updateDirectory: "/updates/"
+  });
+});
+
+app.use(
+  "/updates",
+  express.static(UPDATE_FILES_DIR, {
+    index: false,
+    dotfiles: "deny",
+    fallthrough: true,
+    setHeaders: (res, filePath) => {
+      const fileName = path.basename(filePath).toLowerCase();
+
+      // Always fetch the newest update manifest.
+      if (fileName === "latest.yml" || fileName === "latest-mac.yml") {
+        res.setHeader("Cache-Control", "no-store, no-cache, must-revalidate");
+        res.setHeader("Pragma", "no-cache");
+      } else {
+        // Versioned installers and blockmaps can be cached.
+        res.setHeader("Cache-Control", "public, max-age=31536000, immutable");
+      }
+
+      res.setHeader("X-Content-Type-Options", "nosniff");
+    }
+  })
+);
+
+app.use("/updates", (req, res) => {
+  res.status(404).json({
+    success: false,
+    message: "Update file not found"
+  });
+});
+
 
 
 /* =========================================================
